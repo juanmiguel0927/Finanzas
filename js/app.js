@@ -44,6 +44,7 @@
     let currentFilter = 'all';
     let searchQuery = '';
     let editingTransId = null;
+    let editingQuickId = null;
     let pendingReceiptDataUrl = '';
     let editReceiptDataUrl = '';
     let configIncomeMode = 'variable';
@@ -747,11 +748,30 @@
     }
 
     function openQuickModal() {
+        editingQuickId = null;
+        document.getElementById('btn-add-quick').innerText = '+ Agregar botón rápido';
         document.getElementById('modal-quick').classList.remove('hidden');
     }
 
     function closeQuickModal() {
+        editingQuickId = null;
+        document.getElementById('quick-name').value = '';
+        document.getElementById('quick-amount').value = '';
+        document.getElementById('btn-add-quick').innerText = '+ Agregar botón rápido';
         document.getElementById('modal-quick').classList.add('hidden');
+    }
+
+    function startEditQuickPreset(id) {
+        const q = (state.quickExpenses || []).find(item => item.id === id);
+        if (!q) return;
+        editingQuickId = id;
+        document.getElementById('quick-name').value = q.name;
+        document.getElementById('quick-amount').value = formatCOP(q.amount);
+        document.getElementById('quick-cat').value = q.category || 'wants';
+        document.getElementById('quick-subcat').value = q.subcategory || 'Otros';
+        document.getElementById('quick-payment').value = q.paymentMethod || 'Efectivo';
+        document.getElementById('btn-add-quick').innerText = '💾 Guardar cambios del botón';
+        document.getElementById('quick-name').focus();
     }
 
     function addQuickExpensePreset() {
@@ -767,11 +787,31 @@
         }
 
         if (!state.quickExpenses) state.quickExpenses = [];
-        state.quickExpenses.push({ id: Date.now(), name, amount, category, subcategory, paymentMethod });
+        if (editingQuickId) {
+            const idx = state.quickExpenses.findIndex(q => q.id === editingQuickId);
+            if (idx !== -1) {
+                state.quickExpenses[idx] = { id: editingQuickId, name, amount, category, subcategory, paymentMethod };
+            }
+            editingQuickId = null;
+            document.getElementById('btn-add-quick').innerText = '+ Agregar botón rápido';
+            showToast('Botón rápido actualizado.', { type: 'success' });
+        } else {
+            state.quickExpenses.push({ id: Date.now(), name, amount, category, subcategory, paymentMethod });
+            showToast('Botón rápido creado.', { type: 'success' });
+        }
+
         document.getElementById('quick-name').value = '';
         document.getElementById('quick-amount').value = '';
         saveAndRender();
-        showToast('Botón rápido creado.', { type: 'success' });
+    }
+
+    function updateQuickPresetPrice(id, newAmount) {
+        if (newAmount <= 0) return;
+        const q = (state.quickExpenses || []).find(item => item.id === id);
+        if (!q || q.amount === newAmount) return;
+        q.amount = newAmount;
+        saveAndRender();
+        showToast(`Precio de "${q.name}" actualizado a $ ${formatCOP(newAmount)}.`, { type: 'success', duration: 2000 });
     }
 
     function removeQuickExpensePreset(id) {
@@ -1054,9 +1094,20 @@
         document.getElementById('btn-close-quick').addEventListener('click', closeQuickModal);
         document.getElementById('btn-add-quick').addEventListener('click', addQuickExpensePreset);
         document.getElementById('quick-amount').addEventListener('input', (e) => formatInput(e.target));
-        document.getElementById('quick-list-ui').addEventListener('click', (e) => {
+        const quickListUi = document.getElementById('quick-list-ui');
+        quickListUi.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('button[data-edit-quick]');
+            if (editBtn) { startEditQuickPreset(Number(editBtn.dataset.editQuick)); return; }
             const btn = e.target.closest('button[data-remove-quick]');
             if (btn) removeQuickExpensePreset(Number(btn.dataset.removeQuick));
+        });
+        quickListUi.addEventListener('input', (e) => {
+            if (e.target.dataset.quickPrice) formatInput(e.target);
+        });
+        quickListUi.addEventListener('change', (e) => {
+            if (e.target.dataset.quickPrice) {
+                updateQuickPresetPrice(Number(e.target.dataset.quickPrice), parseClean(e.target.value));
+            }
         });
 
         // Formulario principal

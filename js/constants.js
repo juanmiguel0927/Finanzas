@@ -40,9 +40,10 @@
             autoMode: true
         },
         DEFAULT_QUICK_EXPENSES: [
-            { id: 1, name: 'Café', amount: 5000, category: 'wants', subcategory: 'Café / Antojos', paymentMethod: 'Efectivo' },
+            { id: 1, name: 'Café', amount: 3500, category: 'wants', subcategory: 'Café / Antojos', paymentMethod: 'Efectivo' },
             { id: 2, name: 'Pasaje', amount: 3200, category: 'needs', subcategory: 'Transporte', paymentMethod: 'Efectivo' },
-            { id: 3, name: 'Almuerzo', amount: 15000, category: 'needs', subcategory: 'Alimentación', paymentMethod: 'Nequi / Daviplata' }
+            { id: 3, name: 'Almuerzo', amount: 16000, category: 'needs', subcategory: 'Alimentación', paymentMethod: 'Nequi / Daviplata' },
+            { id: 4, name: 'Ingreso diario', amount: 60000, category: 'extra', subcategory: 'Ingreso / Ventas', paymentMethod: 'Efectivo' }
         ],
         SUBCATEGORIES: [
             'Alimentación',

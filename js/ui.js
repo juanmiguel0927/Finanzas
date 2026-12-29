@@ -412,12 +412,16 @@
             } else {
                 listEl.innerHTML = list
                     .map(q => `
-                        <div class="flex justify-between items-center bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-gray-100 dark:border-slate-700">
-                            <div class="min-w-0">
+                        <div class="flex justify-between items-center gap-2 bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <div class="min-w-0 flex-1">
                                 <p class="text-xs font-bold dark:text-white truncate">${getIcon(q.name, q.category)} ${escapeHTML(q.name)}</p>
-                                <p class="text-[10px] text-gray-400">$ ${formatCOP(q.amount)} · ${escapeHTML(q.subcategory || 'Otros')} · ${escapeHTML(q.paymentMethod || 'Efectivo')}</p>
+                                <p class="text-[10px] text-gray-400 truncate">${FILTER_LABELS[q.category] || q.category} · ${escapeHTML(q.subcategory || 'Otros')} · ${escapeHTML(q.paymentMethod || 'Efectivo')}</p>
                             </div>
-                            <button type="button" data-remove-quick="${q.id}" class="text-gray-400 hover:text-rose-500 p-1">✕</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <input type="text" inputmode="numeric" data-quick-price="${q.id}" value="${formatCOP(q.amount)}" aria-label="Precio de ${escapeHTML(q.name)}" class="w-24 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded-lg px-2 py-1 text-right text-xs font-mono font-bold outline-none dark:text-white">
+                                <button type="button" data-edit-quick="${q.id}" class="p-1 text-gray-400 hover:text-indigo-500 text-xs" title="Editar botón">✏️</button>
+                                <button type="button" data-remove-quick="${q.id}" class="p-1 text-gray-400 hover:text-rose-500 text-xs" title="Eliminar">✕</button>
+                            </div>
                         </div>
                     `)
                     .join('');
