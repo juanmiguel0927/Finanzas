@@ -314,27 +314,62 @@
             return false;
         }
         try {
-            const res = await fetch('https://open.er-api.com/v6/latest/USD');
-            if (!res.ok) throw new Error('Error consultando tasa');
-            const data = await res.json();
-            if (!data || !data.rates || !data.rates.COP || !data.rates.EUR) {
-                throw new Error('Datos de tasa incompletos');
+            let usdInCop = 0;
+            let eurInCop = 0;
+            let sourceLabel = 'Mercado';
+
+            // 1. Intentar TRM oficial de Colombia (Superfinanciera / datos.gov.co)
+            try {
+                const trmRes = await fetch('https://www.datos.gov.co/resource/32sa-8pi3.json?$limit=1&$order=vigenciadesde%20DESC');
+                if (trmRes.ok) {
+                    const trmArr = await trmRes.json();
+                    if (Array.isArray(trmArr) && trmArr[0] && parseFloat(trmArr[0].valor) > 0) {
+                        usdInCop = Math.round(parseFloat(trmArr[0].valor));
+                        sourceLabel = 'TRM oficial';
+                    }
+                }
+            } catch { /* fallback abajo */ }
+
+            // 2. Obtener relación EUR/USD y COP desde API de mercado actualizada a diario
+            try {
+                const mktRes = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json');
+                if (mktRes.ok) {
+                    const mktData = await mktRes.json();
+                    const rates = mktData && mktData.usd;
+                    if (rates) {
+                        if (!usdInCop && rates.cop) usdInCop = Math.round(rates.cop);
+                        if (rates.eur && usdInCop) eurInCop = Math.round(usdInCop / rates.eur);
+                    }
+                }
+            } catch { /* fallback abajo */ }
+
+            // 3. Fallback secundario si las anteriores fallan
+            if (!usdInCop || !eurInCop) {
+                const res = await fetch('https://open.er-api.com/v6/latest/USD');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.rates && data.rates.COP && data.rates.EUR) {
+                        if (!usdInCop) usdInCop = Math.round(data.rates.COP);
+                        if (!eurInCop) eurInCop = Math.round(usdInCop / data.rates.EUR);
+                    }
+                }
             }
-            const usdInCop = Math.round(data.rates.COP);
-            const eurInCop = Math.round(data.rates.COP / data.rates.EUR);
+
+            if (!usdInCop || !eurInCop) throw new Error('No se obtuvieron tasas válidas');
 
             if (!state.currency) state.currency = { code: 'COP', usdRate: usdInCop, eurRate: eurInCop };
             state.currency.usdRate = usdInCop;
             state.currency.eurRate = eurInCop;
+            state.currency.ratesSource = sourceLabel;
             state.currency.ratesDate = new Date().toISOString();
 
             updateCurrencyRateStatusUI(state);
             if (!silent) {
-                showToast(`Tasas actualizadas: 1 USD = $${formatCOP(usdInCop)} COP · 1 EUR = $${formatCOP(eurInCop)} COP`, { type: 'success', duration: 3200 });
+                showToast(`Tasa actualizada (${sourceLabel}): 1 USD = $${formatCOP(usdInCop)} COP · 1 EUR = $${formatCOP(eurInCop)} COP`, { type: 'success', duration: 3500 });
             }
             return true;
         } catch {
-            if (!silent) showToast('No se pudo obtener la tasa en línea. Puedes editarla manualmente.', { type: 'warning' });
+            if (!silent) showToast('No se pudo obtener la tasa en línea. Puedes ajustarla manualmente.', { type: 'warning' });
             return false;
         }
     }
@@ -348,10 +383,11 @@
         if (usdEl && document.activeElement !== usdEl) usdEl.value = cur.usdRate || 4200;
         if (eurEl && document.activeElement !== eurEl) eurEl.value = cur.eurRate || 4550;
         if (statusEl) {
+            const src = cur.ratesSource ? `${cur.ratesSource}` : 'Referencia';
             const dateStr = cur.ratesDate
-                ? `Actualizado: ${new Date(cur.ratesDate).toLocaleDateString('es-CO')}`
-                : 'Tasa referencial (toca 🔄 para actualizar con internet)';
-            statusEl.innerText = `1 USD = ${formatCOP(cur.usdRate || 4200)} COP · 1 EUR = ${formatCOP(cur.eurRate || 4550)} COP · ${dateStr}`;
+                ? new Date(cur.ratesDate).toLocaleDateString('es-CO')
+                : 'sin actualizar';
+            statusEl.innerText = `💵 1 USD = $ ${formatCOP(cur.usdRate || 4200)} COP  ·  💶 1 EUR = $ ${formatCOP(cur.eurRate || 4550)} COP (${src} · ${dateStr})`;
         }
     }
 

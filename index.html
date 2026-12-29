@@ -501,31 +501,40 @@
                         </button>
                     </div>
 
-                    <!-- Configuración Moneda y Tasas en Vivo -->
-                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2.5">
+                    <!-- Configuración Moneda y Tasa Oficial del Día -->
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2.5">
                         <div class="flex justify-between items-center gap-2">
-                            <label for="conf-currency" class="text-[10px] font-bold text-gray-500 uppercase">💱 Moneda Principal y Tasa Hoy</label>
+                            <label for="conf-currency" class="text-[10px] font-bold text-gray-500 uppercase">💱 Moneda Principal</label>
                             <button type="button" id="btn-refresh-rates" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">🔄 Actualizar tasa</button>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <div>
-                                <span class="block text-[9px] font-bold text-gray-400 mb-0.5">Moneda</span>
-                                <select id="conf-currency" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-bold outline-none dark:text-white">
-                                    <option value="COP">COP ($)</option>
-                                    <option value="USD">USD (US$)</option>
-                                    <option value="EUR">EUR (€)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <span class="block text-[9px] font-bold text-gray-400 mb-0.5">1 USD en COP</span>
-                                <input id="conf-usd-rate" type="number" placeholder="4200" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
-                            </div>
-                            <div>
-                                <span class="block text-[9px] font-bold text-gray-400 mb-0.5">1 EUR en COP</span>
-                                <input id="conf-eur-rate" type="number" placeholder="4550" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
-                            </div>
+
+                        <select id="conf-currency" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded-lg px-3 py-2 text-xs font-bold outline-none dark:text-white">
+                            <option value="COP">🇨🇴 COP ($) — Peso colombiano</option>
+                            <option value="USD">🇺🇸 USD (US$) — Dólar estadounidense</option>
+                            <option value="EUR">🇪🇺 EUR (€) — Euro</option>
+                        </select>
+
+                        <p class="text-[11px] text-gray-500 dark:text-slate-400 leading-snug">
+                            Define en qué moneda ves tus saldos. Si registras un gasto o ingreso en otra moneda, se convierte automáticamente a la tasa del día.
+                        </p>
+
+                        <div class="bg-white dark:bg-slate-900/70 rounded-lg px-2.5 py-2 border border-gray-200/80 dark:border-slate-700/70">
+                            <p id="conf-rates-status" class="text-[10px] font-medium text-gray-600 dark:text-slate-300 leading-snug">Consultando tasa actual...</p>
                         </div>
-                        <p id="conf-rates-status" class="text-[10px] text-gray-400 leading-snug">Cargando tasas actuales...</p>
+
+                        <details class="text-[11px]">
+                            <summary class="text-gray-400 hover:text-gray-600 dark:hover:text-slate-300 cursor-pointer select-none font-semibold">Ajustar tasa manualmente (opcional)</summary>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <div>
+                                    <span class="block text-[9px] font-bold text-gray-400 mb-0.5">1 USD en COP</span>
+                                    <input id="conf-usd-rate" type="number" placeholder="4200" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold text-gray-400 mb-0.5">1 EUR en COP</span>
+                                    <input id="conf-eur-rate" type="number" placeholder="4550" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <!-- Configuración Impuesto -->
