@@ -33,9 +33,10 @@
     <!-- Estilos locales -->
     <link rel="stylesheet" href="css/styles.css">
 
-    <!-- Librerías PDF locales (100% offline y online) -->
+    <!-- Librerías PDF locales (exportar y leer extractos 100% offline) -->
     <script defer src="vendor/jspdf.umd.min.js"></script>
     <script defer src="vendor/jspdf.plugin.autotable.min.js"></script>
+    <script defer src="vendor/pdf.min.js"></script>
 
     <!-- Módulos de la aplicación -->
     <script defer src="js/constants.js"></script>
@@ -46,6 +47,7 @@
     <script defer src="js/pdf.js"></script>
     <script defer src="js/wealth.js"></script>
     <script defer src="js/extras.js"></script>
+    <script defer src="js/importer.js"></script>
     <script defer src="js/app.js"></script>
 </head>
 <body class="bg-gray-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 w-full overflow-x-hidden min-h-screen">
@@ -204,13 +206,16 @@
                             </div>
 
                             <!-- Presupuesto Diario Disponible -->
-                            <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2.5 mb-3.5 flex items-center justify-between gap-2">
+                            <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2.5 mb-2 flex items-center justify-between gap-2">
                                 <div class="min-w-0">
                                     <p class="text-[10px] uppercase tracking-wider text-indigo-100 font-bold">Hoy puedes gastar</p>
                                     <p id="daily-allowance-meta" class="text-[10px] text-white/80 truncate">Hoy gastado: $ 0</p>
                                 </div>
                                 <span id="daily-allowance-val" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-200 shrink-0">$ 0</span>
                             </div>
+
+                            <!-- Proyección de Fin de Mes -->
+                            <div id="month-projection" class="hidden mb-3"></div>
 
                             <div class="grid grid-cols-3 gap-2 border-t border-white/20 pt-3.5 text-center">
                                 <div class="min-w-0">
@@ -290,11 +295,16 @@
                             </div>
                         </div>
 
-                        <!-- Botones Informe Mensual, PDF y Excel/CSV -->
+                        <!-- Botones Informe Mensual, Evolución 6m, PDF y Excel/CSV -->
                         <div class="space-y-2.5">
-                            <button type="button" id="btn-report" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md text-xs sm:text-sm transition-colors">
-                                📈 Ver Informe Mensual de Cambios
-                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="btn-report" class="py-3 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md text-xs transition-colors">
+                                    📈 Informe Mensual
+                                </button>
+                                <button type="button" id="btn-open-trend" class="py-3 px-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-md text-xs transition-colors">
+                                    📊 Precios (6m)
+                                </button>
+                            </div>
                             <div class="grid grid-cols-2 gap-2.5">
                                 <button type="button" id="btn-pdf" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
                                     📄 Extracto PDF
@@ -322,7 +332,8 @@
                                 <h3 class="font-bold text-gray-700 dark:text-white text-sm sm:text-base">Nuevo Movimiento</h3>
                                 <button type="button" id="btn-voice-input" class="px-2 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 text-xs font-bold text-indigo-600 dark:text-indigo-300 transition-colors" title="Dictar gasto o ingreso por voz">🎤 Voz</button>
                             </div>
-                            <div class="flex items-center gap-3">
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button" id="btn-open-importer" class="text-xs text-purple-600 dark:text-purple-400 font-bold flex items-center gap-1 hover:underline">📥 Extracto</button>
                                 <button type="button" id="btn-recurring" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 hover:underline">🔄 Recurrentes</button>
                                 <button type="button" id="btn-concepts" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1 hover:underline">📋 Conceptos</button>
                             </div>
@@ -426,6 +437,11 @@
             </p>
         </footer>
 
+        <!-- BOTÓN FLOTANTE DE REGISTRO RÁPIDO (SOLO MÓVIL) -->
+        <button type="button" id="btn-fab-add" class="lg:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] z-40 w-12 h-12 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-2xl font-bold shadow-xl flex items-center justify-center active:scale-95 transition" aria-label="Registrar movimiento rápido" title="Registrar movimiento">
+            +
+        </button>
+
         <!-- BARRA DE NAVEGACIÓN INFERIOR (SOLO MÓVIL / TABLET < 1024px) -->
         <nav id="mobile-bottom-nav" class="safe-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-gray-200 dark:border-slate-800 px-2 pt-1.5 grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
             <button type="button" data-nav-tab="home" class="flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold transition-colors">
@@ -458,6 +474,16 @@
                 </div>
 
                 <div class="overflow-y-auto custom-scrollbar flex-1 space-y-5 px-1">
+                    <!-- Perfiles de Inicio Rápido -->
+                    <div class="space-y-1.5">
+                        <label class="text-[10px] font-bold text-gray-500 uppercase block">🧭 Perfil Rápido (opcional)</label>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" data-profile-id="independent" class="py-2 px-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 border border-gray-200 dark:border-slate-700 text-[10px] font-bold text-gray-700 dark:text-slate-200 transition">🚀 Independiente</button>
+                            <button type="button" data-profile-id="employee" class="py-2 px-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 border border-gray-200 dark:border-slate-700 text-[10px] font-bold text-gray-700 dark:text-slate-200 transition">💼 Empleado</button>
+                            <button type="button" data-profile-id="student" class="py-2 px-1.5 rounded-lg bg-gray-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 border border-gray-200 dark:border-slate-700 text-[10px] font-bold text-gray-700 dark:text-slate-200 transition">🎓 Estudiante</button>
+                        </div>
+                    </div>
+
                     <!-- Tipo de Ingreso: Variable (Diario/Semanal) vs Mensual Fijo -->
                     <div class="space-y-2">
                         <label class="text-xs font-bold text-gray-500 uppercase block">Tipo de Ingreso</label>
@@ -1088,6 +1114,63 @@
                 <input id="pin-new-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.6em] text-2xl font-mono bg-gray-100 dark:bg-slate-800 rounded-xl py-3 outline-none dark:text-white">
                 <button type="button" id="btn-save-pin" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Guardar PIN</button>
                 <button type="button" id="btn-remove-pin" class="hidden w-full py-2 text-xs font-semibold text-rose-500 hover:underline">Desactivar PIN</button>
+            </div>
+        </div>
+
+        <!-- MODAL IMPORTAR EXTRACTO BANCARIO (PDF / CSV / TEXTO - CUALQUIER BANCO) -->
+        <div id="modal-import-statement" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+                <div class="flex justify-between items-center mb-3 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">📥 Importar Extracto Bancario</h3>
+                        <p class="text-[11px] text-gray-400">PDF, CSV o texto de cualquier banco · Clasificación automática</p>
+                    </div>
+                    <button type="button" id="btn-close-importer" class="text-gray-400 hover:text-gray-600 p-1 text-lg">✕</button>
+                </div>
+
+                <div class="space-y-2.5 mb-3 shrink-0">
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 cursor-pointer py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold text-center transition">
+                            📄 Subir PDF o CSV
+                            <input id="import-file-input" type="file" accept=".pdf,.csv,.txt" class="hidden">
+                        </label>
+                        <select id="import-default-method" aria-label="Método por defecto" class="bg-gray-100 dark:bg-slate-800 rounded-xl px-2.5 py-2.5 text-xs font-bold outline-none dark:text-white"></select>
+                    </div>
+
+                    <details class="bg-gray-50 dark:bg-slate-800/50 rounded-xl border border-gray-200 dark:border-slate-700 p-2.5 text-xs">
+                        <summary class="font-bold text-gray-600 dark:text-slate-300 cursor-pointer select-none">📋 O pegar texto copiado de tu banco</summary>
+                        <div class="mt-2 space-y-2">
+                            <textarea id="import-paste-text" rows="3" placeholder="Ej: 15/12/2026 COMPRA D1 -$45.000" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg p-2 text-xs outline-none dark:text-white"></textarea>
+                            <button type="button" id="btn-parse-paste" class="w-full py-1.5 rounded-lg bg-gray-800 dark:bg-slate-700 text-white text-xs font-bold">Analizar texto</button>
+                        </div>
+                    </details>
+
+                    <p id="import-file-status" class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400"></p>
+                    <p id="import-preview-summary" class="text-[10px] font-bold uppercase text-gray-400"></p>
+                </div>
+
+                <div id="import-preview-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-2 pr-1 mb-3"></div>
+
+                <button type="button" id="btn-confirm-statement-import" disabled class="shrink-0 w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-xs sm:text-sm font-bold transition">
+                    ✅ Importar seleccionados
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL EVOLUCIÓN POR CONCEPTO (6 MESES) -->
+        <div id="modal-concept-trend" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">📊 Evolución de Precios (6m)</h3>
+                        <p class="text-[11px] text-gray-400">Detecta subidas de precio en tus gastos frecuentes</p>
+                    </div>
+                    <button type="button" id="btn-close-trend" class="text-gray-400 hover:text-gray-600 p-1 text-lg">✕</button>
+                </div>
+
+                <select id="trend-concept-select" class="w-full bg-gray-100 dark:bg-slate-800 rounded-xl px-3 py-2.5 text-xs font-bold outline-none dark:text-white"></select>
+                <div id="trend-chart" class="flex items-end gap-1.5"></div>
+                <div id="trend-stats" class="bg-gray-50 dark:bg-slate-800/60 p-3 rounded-xl border border-gray-200 dark:border-slate-700/70"></div>
             </div>
         </div>
 

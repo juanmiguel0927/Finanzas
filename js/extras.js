@@ -437,6 +437,142 @@
     }
 
     // =========================================
+    // 5. EVOLUCIÓN POR CONCEPTO (6 MESES) Y PERFILES RÁPIDOS
+    // =========================================
+    function renderConceptTrend(selectedName) {
+        const state = getState();
+        const selectEl = document.getElementById('trend-concept-select');
+        const chartEl = document.getElementById('trend-chart');
+        const statsEl = document.getElementById('trend-stats');
+
+        const expenseNames = Array.from(
+            new Set((state.transactions || []).filter(t => t.category !== 'extra' && t.name).map(t => t.name))
+        ).sort((a, b) => a.localeCompare(b));
+
+        if (expenseNames.length === 0) {
+            selectEl.innerHTML = '<option value="">Sin conceptos aún</option>';
+            chartEl.innerHTML = '';
+            statsEl.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Registra algunos gastos para analizar cómo cambia su precio en el tiempo.</p>';
+            return;
+        }
+
+        const current = selectedName && expenseNames.includes(selectedName) ? selectedName : expenseNames[0];
+        selectEl.innerHTML = expenseNames
+            .map(n => `<option value="${escapeHTML(n)}" ${n === current ? 'selected' : ''}>${escapeHTML(n)}</option>`)
+            .join('');
+
+        const refDate = getCurrentDate();
+        const months = [];
+        for (let offset = 5; offset >= 0; offset--) {
+            const d = new Date(refDate.getFullYear(), refDate.getMonth() - offset, 1);
+            const matches = (state.transactions || []).filter(t => {
+                const td = new Date(t.date);
+                return (
+                    t.category !== 'extra' &&
+                    (t.name || '').toLowerCase() === current.toLowerCase() &&
+                    td.getMonth() === d.getMonth() &&
+                    td.getFullYear() === d.getFullYear()
+                );
+            });
+            const total = matches.reduce((a, t) => a + t.amount, 0);
+            const avg = matches.length ? Math.round(total / matches.length) : 0;
+            months.push({ label: MONTH_NAMES[d.getMonth()].slice(0, 3), total, avg, count: matches.length });
+        }
+
+        const maxVal = Math.max(...months.map(m => m.total), 1);
+        chartEl.innerHTML = months
+            .map(m => {
+                const h = m.total > 0 ? Math.max(10, Math.round((m.total / maxVal) * 100)) : 4;
+                return `
+                    <div class="flex flex-col items-center gap-1 flex-1" title="${m.label}: Total $${formatCOP(m.total)} (${m.count} reg.)">
+                        <span class="text-[9px] font-mono text-gray-400">${m.total > 0 ? (m.total >= 1000 ? `${Math.round(m.total / 1000)}k` : m.total) : ''}</span>
+                        <div class="w-full h-24 flex items-end bg-gray-100 dark:bg-slate-800 rounded-md p-0.5">
+                            <div class="w-full rounded-sm ${m.total > 0 ? 'bg-indigo-500' : 'bg-gray-300 dark:bg-slate-700'}" style="height: ${h}%"></div>
+                        </div>
+                        <span class="text-[10px] font-bold text-gray-500 dark:text-slate-400">${m.label}</span>
+                    </div>
+                `;
+            })
+            .join('');
+
+        const nonZero = months.filter(m => m.total > 0);
+        const total6m = nonZero.reduce((a, m) => a + m.total, 0);
+        let diffText = 'Registra este concepto en al menos 2 meses para medir su variación de precio.';
+        if (nonZero.length >= 2) {
+            const first = nonZero[0].avg;
+            const last = nonZero[nonZero.length - 1].avg;
+            const diffPct = first > 0 ? (((last - first) / first) * 100).toFixed(1) : 0;
+            diffText = last > first
+                ? `📈 El precio promedio subió <strong>+${diffPct}%</strong> (de $${formatCOP(first)} a $${formatCOP(last)}).`
+                : last < first
+                ? `📉 El precio promedio bajó <strong>${diffPct}%</strong> (de $${formatCOP(first)} a $${formatCOP(last)}).`
+                : `⚖️ El precio promedio se mantuvo estable en <strong>$${formatCOP(last)}</strong>.`;
+        }
+
+        statsEl.innerHTML = `
+            <p class="text-xs text-gray-700 dark:text-slate-200">${diffText}</p>
+            <p class="text-[11px] text-gray-400 mt-1">Total acumulado en 6 meses: <strong class="font-mono text-gray-700 dark:text-slate-200">$ ${formatCOP(total6m)}</strong></p>
+        `;
+    }
+
+    function openConceptTrendModal() {
+        renderConceptTrend();
+        document.getElementById('modal-concept-trend').classList.remove('hidden');
+    }
+
+    function applyUserProfile(profileId) {
+        const state = getState();
+        const profiles = {
+            independent: {
+                label: 'Independiente / Diario',
+                incomeMode: 'variable',
+                quick: [
+                    { id: 101, name: 'Ingreso diario', amount: 65000, category: 'extra', subcategory: 'Ingreso / Ventas', paymentMethod: 'Efectivo' },
+                    { id: 102, name: 'Almuerzo', amount: 16000, category: 'needs', subcategory: 'Alimentación', paymentMethod: 'Nequi / Daviplata' },
+                    { id: 103, name: 'Pasaje', amount: 3200, category: 'needs', subcategory: 'Transporte', paymentMethod: 'Efectivo' },
+                    { id: 104, name: 'Café', amount: 3500, category: 'wants', subcategory: 'Café / Antojos', paymentMethod: 'Efectivo' }
+                ],
+                concepts: ['Ingreso diario', 'Venta', 'Almuerzo', 'Transporte', 'Mercado', 'Internet', 'Arriendo']
+            },
+            employee: {
+                label: 'Empleado Mensual',
+                incomeMode: 'fixed',
+                quick: [
+                    { id: 201, name: 'Almuerzo', amount: 16000, category: 'needs', subcategory: 'Alimentación', paymentMethod: 'Débito' },
+                    { id: 202, name: 'Transporte', amount: 3200, category: 'needs', subcategory: 'Transporte', paymentMethod: 'Efectivo' },
+                    { id: 203, name: 'Café', amount: 4500, category: 'wants', subcategory: 'Café / Antojos', paymentMethod: 'Nequi / Daviplata' }
+                ],
+                concepts: ['Arriendo', 'Mercado', 'Luz', 'Agua', 'Internet', 'Celular', 'Almuerzo', 'Transporte', 'Ahorro']
+            },
+            student: {
+                label: 'Estudiante',
+                incomeMode: 'variable',
+                quick: [
+                    { id: 301, name: 'Mesada / Apoyo', amount: 50000, category: 'extra', subcategory: 'Ingreso / Ventas', paymentMethod: 'Nequi / Daviplata' },
+                    { id: 302, name: 'Pasaje', amount: 3200, category: 'needs', subcategory: 'Transporte', paymentMethod: 'Efectivo' },
+                    { id: 303, name: 'Almuerzo U', amount: 12000, category: 'needs', subcategory: 'Alimentación', paymentMethod: 'Efectivo' },
+                    { id: 304, name: 'Copias / Café', amount: 3000, category: 'wants', subcategory: 'Educación', paymentMethod: 'Efectivo' }
+                ],
+                concepts: ['Mesada', 'Pasaje', 'Almuerzo', 'Fotocopias', 'Libros', 'Internet', 'Salida']
+            }
+        };
+
+        const p = profiles[profileId];
+        if (!p) return;
+
+        state.quickExpenses = p.quick.map(q => ({ ...q }));
+        p.concepts.forEach(c => {
+            if (!state.concepts.includes(c)) state.concepts.push(c);
+        });
+
+        const modeBtn = document.getElementById(p.incomeMode === 'fixed' ? 'btn-mode-fixed' : 'btn-mode-variable');
+        if (modeBtn) modeBtn.click();
+
+        onStateChanged();
+        showToast(`🧭 Perfil "${p.label}" aplicado.`, { type: 'success' });
+    }
+
+    // =========================================
     // EVENTOS E INICIALIZACIÓN
     // =========================================
     function openCalendarModal() {
@@ -451,7 +587,7 @@
     }
 
     function closeExtraModals() {
-        ['modal-calendar', 'modal-sublimits'].forEach(id => {
+        ['modal-calendar', 'modal-sublimits', 'modal-concept-trend'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
         });
@@ -492,7 +628,15 @@
             renderSubLimits();
         });
 
-        ['modal-calendar', 'modal-sublimits'].forEach(id => {
+        document.getElementById('btn-open-trend').addEventListener('click', openConceptTrendModal);
+        document.getElementById('btn-close-trend').addEventListener('click', () => document.getElementById('modal-concept-trend').classList.add('hidden'));
+        document.getElementById('trend-concept-select').addEventListener('change', (e) => renderConceptTrend(e.target.value));
+
+        document.querySelectorAll('[data-profile-id]').forEach(btn => {
+            btn.addEventListener('click', () => applyUserProfile(btn.dataset.profileId));
+        });
+
+        ['modal-calendar', 'modal-sublimits', 'modal-concept-trend'].forEach(id => {
             const el = document.getElementById(id);
             el.addEventListener('click', (e) => {
                 if (e.target === el) el.classList.add('hidden');
@@ -504,6 +648,8 @@
         init,
         openCalendarModal,
         openSubLimitsModal,
+        openConceptTrendModal,
+        applyUserProfile,
         closeExtraModals,
         convertToMainCurrency,
         fetchLiveExchangeRates,

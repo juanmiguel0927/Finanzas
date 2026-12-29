@@ -790,6 +790,24 @@
                 : `Promedio diario del mes (${summary.daysInMonth} días)`;
         }
 
+        // Proyección predictiva de fin de mes
+        const projEl = document.getElementById('month-projection');
+        if (projEl) {
+            if (summary.isCurrentMonth && summary.totalSpent > 0 && summary.totalIncome > 0) {
+                projEl.classList.remove('hidden');
+                if (summary.projectedEndBalance < 0) {
+                    const dayWarn = summary.runOutDay ? ` (te quedarías sin saldo el día ${summary.runOutDay})` : '';
+                    projEl.className = 'mt-2.5 text-[10px] font-semibold px-3 py-1.5 rounded-lg bg-rose-500/25 text-rose-100 text-center';
+                    projEl.innerText = `🔮 Ritmo actual (${sym}${formatCOP(summary.avgDailySpend)}/día): déficit estimado -${sym}${formatCOP(Math.abs(summary.projectedEndBalance))}${dayWarn}`;
+                } else {
+                    projEl.className = 'mt-2.5 text-[10px] font-semibold px-3 py-1.5 rounded-lg bg-emerald-400/20 text-emerald-100 text-center';
+                    projEl.innerText = `🔮 Proyección fin de mes: +${sym}${formatCOP(summary.projectedEndBalance)} (ritmo: ${sym}${formatCOP(summary.avgDailySpend)}/día)`;
+                }
+            } else {
+                projEl.classList.add('hidden');
+            }
+        }
+
         const copyBanner = document.getElementById('copy-budget-banner');
         if (copyBanner) {
             const showBanner = !isVariableIncome && budget.income === 0 && hasPreviousMonthBudget(state, currentDate);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'finanzas-cache-v16';
+const CACHE_NAME = 'finanzas-cache-v17';
 const ASSETS = [
     './',
     './index.html',
@@ -12,6 +12,8 @@ const ASSETS = [
     './vendor/tailwindcss.js',
     './vendor/jspdf.umd.min.js',
     './vendor/jspdf.plugin.autotable.min.js',
+    './vendor/pdf.min.js',
+    './vendor/pdf.worker.min.js',
     './js/constants.js',
     './js/utils.js',
     './js/storage.js',
@@ -20,6 +22,7 @@ const ASSETS = [
     './js/pdf.js',
     './js/wealth.js',
     './js/extras.js',
+    './js/importer.js',
     './js/app.js'
 ];
 

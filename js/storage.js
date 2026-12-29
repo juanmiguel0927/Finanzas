@@ -254,8 +254,20 @@
         const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
         const isCurrentMonth =
             now.getMonth() === date.getMonth() && now.getFullYear() === date.getFullYear();
+        const elapsedDays = isCurrentMonth ? Math.max(1, now.getDate()) : daysInMonth;
         const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
         const dailyAllowance = balance > 0 ? Math.floor(balance / remainingDays) : 0;
+
+        // Proyección predictiva de fin de mes
+        const avgDailySpend = totalSpent > 0 ? totalSpent / elapsedDays : 0;
+        const projectedTotalSpent = Math.round(avgDailySpend * daysInMonth);
+        const projectedEndBalance = totalIncome - projectedTotalSpent;
+        let runOutDay = null;
+        if (isCurrentMonth && avgDailySpend > 0 && balance > 0 && projectedEndBalance < 0) {
+            const daysUntilZero = Math.floor(balance / avgDailySpend);
+            const candidate = now.getDate() + daysUntilZero;
+            if (candidate <= daysInMonth) runOutDay = candidate;
+        }
 
         // Top 3 conceptos
         const topConcepts = Object.entries(byConcept)
@@ -285,7 +297,11 @@
             daysInMonth,
             remainingDays,
             isCurrentMonth,
-            dailyAllowance
+            dailyAllowance,
+            avgDailySpend,
+            projectedTotalSpent,
+            projectedEndBalance,
+            runOutDay
         };
     }
 

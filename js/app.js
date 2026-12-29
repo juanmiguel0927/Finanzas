@@ -1037,6 +1037,7 @@
         if (ig) ig.classList.add('hidden');
         if (Finanzas.wealth) Finanzas.wealth.closeWealthModals();
         if (Finanzas.extras) Finanzas.extras.closeExtraModals();
+        if (Finanzas.importer) Finanzas.importer.closeImportModal();
     }
 
     function setMobileTab(tabName) {
@@ -1052,11 +1053,24 @@
             btn.classList.toggle('dark:text-slate-500', !isActive);
             btn.classList.toggle('font-semibold', !isActive);
         });
+        const fab = document.getElementById('btn-fab-add');
+        if (fab) fab.classList.toggle('hidden', tabName === 'moves');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // --- EVENTOS ---
     function bindEvents() {
+        // Botón flotante móvil (+)
+        const fabBtn = document.getElementById('btn-fab-add');
+        if (fabBtn) {
+            fabBtn.addEventListener('click', () => {
+                setMobileTab('moves');
+                setTimeout(() => {
+                    const nameEl = document.getElementById('trans-name');
+                    if (nameEl) nameEl.focus();
+                }, 120);
+            });
+        }
         // Barra de pestañas inferior (móvil / tablet) y accesos rápidos
         const bottomNav = document.getElementById('mobile-bottom-nav');
         if (bottomNav) {
@@ -1398,6 +1412,12 @@
                     if (ok) saveData(state, true);
                 });
             }
+        }
+        if (Finanzas.importer) {
+            Finanzas.importer.init({
+                getState: () => state,
+                onStateChanged: saveAndRender
+            });
         }
         render();
 
