@@ -2,762 +2,680 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Finanzas - Juan Miguel Rios</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Finanzas">
+    <title>Finanzas - Juan Miguel Rios Redondo</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/gif" href="ICO.gif">
+    <link rel="apple-touch-icon" href="ICO.gif">
+
+    <!-- Tailwind CSS local (100% offline y online) -->
+    <script src="vendor/tailwindcss.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
-            theme: { extend: { colors: { slate: { 850: '#151f32', 950: '#020617' }, indigo: { 650: '#4f46e5' } } } }
-        }
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 850: '#151f32', 950: '#020617' },
+                        indigo: { 650: '#4f46e5' }
+                    }
+                }
+            }
+        };
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
 
-    <style>
-        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
-        .font-mono { font-family: 'JetBrains Mono', monospace; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
-        .fade-in { animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    <!-- Estilos locales -->
+    <link rel="stylesheet" href="css/styles.css">
 
-        #loader { position: fixed; inset: 0; background: #0f172a; color: white; display: flex; justify-content: center; align-items: center; z-index: 50; transition: opacity 0.5s; }
-        
-        /* Inputs */
-        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=range] { -webkit-appearance: none; background: transparent; }
-        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: currentColor; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
-        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #e2e8f0; border-radius: 2px; }
-        .dark input[type=range]::-webkit-slider-runnable-track { background: #334155; }
+    <!-- Librerías PDF locales (100% offline y online) -->
+    <script defer src="vendor/jspdf.umd.min.js"></script>
+    <script defer src="vendor/jspdf.plugin.autotable.min.js"></script>
 
-        /* Checkbox Custom */
-        .checkbox-wrapper input:checked + div { background-color: #4f46e5; border-color: #4f46e5; }
-        .checkbox-wrapper input:checked + div svg { display: block; }
-    </style>
+    <!-- Módulos de la aplicación -->
+    <script defer src="js/constants.js"></script>
+    <script defer src="js/utils.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/drive.js"></script>
+    <script defer src="js/ui.js"></script>
+    <script defer src="js/pdf.js"></script>
+    <script defer src="js/app.js"></script>
 </head>
-<body class="bg-gray-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 w-full overflow-x-hidden flex justify-center min-h-screen">
+<body class="bg-gray-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 w-full overflow-x-hidden min-h-screen">
 
-    <div id="loader"><h2 class="text-xl font-bold animate-pulse">Cargando Finanzas...</h2></div>
+    <!-- INTRO OBLIGATORIO (5 SEGUNDOS, SIN OMITIR) -->
+    <div id="intro-splash" role="status" aria-live="polite">
+        <div class="intro-gif-ring mb-6">
+            <img src="ICO.gif" alt="Logo Finanzas" class="intro-gif">
+        </div>
+        <div class="intro-title text-center">
+            <p class="text-[11px] uppercase tracking-[0.28em] text-indigo-300 font-bold mb-1">Control Financiero Inteligente</p>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">Finanzas</h1>
+        </div>
+        <div class="intro-credits text-center mt-4 mb-7">
+            <p class="text-xs sm:text-sm text-slate-300">
+                Desarrollado por <span class="text-indigo-300 font-bold">Juan Miguel Rios Redondo</span>
+            </p>
+        </div>
+        <div class="intro-progress-track">
+            <div class="intro-progress-bar"></div>
+        </div>
+    </div>
 
-    <div id="app" class="w-full max-w-md bg-white dark:bg-slate-950 shadow-2xl relative border-x border-gray-200 dark:border-slate-800 min-h-screen flex flex-col">
-        
+    <!-- CONTENEDOR ADAPTATIVO (iPhone, Android, Tablet, PC) -->
+    <div id="app" class="w-full max-w-md sm:max-w-xl md:max-w-3xl lg:max-w-6xl mx-auto bg-white dark:bg-slate-950 sm:shadow-2xl relative sm:border-x border-gray-200 dark:border-slate-800 min-h-screen flex flex-col">
+
         <!-- HEADER -->
-        <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur sticky top-0 z-30 border-b border-gray-200 dark:border-slate-800 px-4 py-3 flex justify-between items-center">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">F</div>
-                <h1 class="font-bold text-gray-800 dark:text-white text-sm">Finanzas</h1>
+        <header class="safe-header bg-white/90 dark:bg-slate-900/90 backdrop-blur sticky top-0 z-30 border-b border-gray-200 dark:border-slate-800 px-4 sm:px-6 pb-3 flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <img src="ICO.gif" alt="Finanzas" class="w-8 h-8 rounded-lg object-cover ring-1 ring-indigo-500/30 shrink-0">
+                <div class="min-w-0">
+                    <h1 class="font-bold text-gray-800 dark:text-white text-sm sm:text-base leading-tight truncate">Finanzas</h1>
+                    <p class="hidden sm:block text-[10px] text-gray-400 dark:text-slate-400 leading-tight">Distribución Inteligente</p>
+                </div>
             </div>
-            <div class="flex gap-2">
-                <button onclick="toggleTheme()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400" id="btn-theme">☀️</button>
-                <button onclick="openConfig()" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400">⚙️</button>
+
+            <div class="flex items-center gap-1 sm:gap-2">
+                <!-- Google Drive (Nube personal de cada usuario) -->
+                <button type="button" id="btn-drive" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-[11px] font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 transition-colors" title="Sincronizar con tu Google Drive">
+                    <span id="drive-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+                    <span>☁️</span>
+                    <span id="drive-label">Drive</span>
+                </button>
+                <button type="button" id="btn-help" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Ayuda e Ideal Financiero" title="Ayuda e Ideal Financiero">❓</button>
+                <button type="button" id="btn-theme" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Cambiar tema">☀️</button>
+                <button type="button" id="btn-config" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Configuración">⚙️</button>
             </div>
         </header>
 
         <!-- MAIN -->
-        <main class="flex-1 px-4 mt-6 flex flex-col gap-5 pb-20">
-            
-            <!-- Selector Mes -->
-            <div class="flex justify-between items-center bg-white dark:bg-slate-900 p-2 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800">
-                <button onclick="changeMonth(-1)" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold">&lt;</button>
-                <div class="flex flex-col items-center">
-                    <span id="current-month-display" class="font-bold text-gray-800 dark:text-white capitalize">Cargando...</span>
-                    <button onclick="goToCurrentMonth()" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 mt-1 uppercase tracking-wide">Hoy</button>
-                </div>
-                <button onclick="changeMonth(1)" class="p-2 hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold">&gt;</button>
-            </div>
+        <main class="flex-1 px-4 sm:px-6 pt-5 pb-12 flex flex-col gap-5">
 
-            <!-- Balance Card -->
-            <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl">
-                <div class="mb-4 text-center">
-                    <p class="text-indigo-100 text-[10px] uppercase font-bold tracking-wider mb-1">Disponible Real (Mes)</p>
-                    <h2 id="balance-main" class="text-5xl font-mono font-bold tracking-tight">$ 0</h2>
-                </div>
-                <div class="grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-center">
-                    <div><p class="text-[10px] opacity-70">Base</p><p id="income-base" class="font-mono text-xs">$ 0</p></div>
-                    <div class="border-x border-white/20"><p class="text-[10px] opacity-70">Extra</p><p id="income-extra" class="font-mono text-xs text-emerald-300">+ $ 0</p></div>
-                    <div><p class="text-[10px] opacity-70">Gastado</p><p id="total-spent" class="font-mono text-xs text-rose-300">- $ 0</p></div>
-                </div>
-            </div>
-
-            <!-- Tarjetas Progreso -->
-            <div id="cards-container" class="grid gap-3"></div>
-
-            <!-- Gráfico CSS -->
-            <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm flex flex-col items-center">
-                <h4 class="text-xs font-bold text-gray-500 uppercase mb-4">Distribución</h4>
-                <div id="pie-chart" class="relative w-40 h-40 rounded-full shadow-inner transition-all duration-500" style="background: #e2e8f0;">
-                    <div class="absolute inset-0 m-auto w-24 h-24 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center shadow-lg">
-                        <span class="text-xs font-bold text-gray-400">Gastos</span>
+            <!-- Barra Superior: Selector de Mes + Banner Copiar Presupuesto -->
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <div class="flex justify-between items-center bg-white dark:bg-slate-900 p-2 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 w-full md:w-80">
+                    <button type="button" id="btn-prev-month" class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold" aria-label="Mes anterior">&lt;</button>
+                    <div class="flex flex-col items-center">
+                        <span id="current-month-display" class="font-bold text-gray-800 dark:text-white capitalize text-sm sm:text-base">Cargando...</span>
+                        <button type="button" id="btn-today" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 mt-0.5 uppercase tracking-wide">Hoy</button>
                     </div>
+                    <button type="button" id="btn-next-month" class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold" aria-label="Mes siguiente">&gt;</button>
                 </div>
-                <div id="chart-legend" class="flex gap-4 mt-4 text-[10px] text-gray-500 dark:text-slate-400 font-medium"></div>
-            </div>
 
-            <!-- Botón PDF -->
-            <button onclick="generatePDF()" class="w-full py-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
-                📄 Descargar Extracto PDF
-            </button>
-
-            <!-- Formulario Agregar -->
-            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-lg">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="font-bold text-gray-700 dark:text-white text-sm">Nuevo Movimiento</h3>
-                    <button onclick="toggleConcepts()" class="text-xs text-indigo-600 font-bold flex items-center gap-1">📋 Conceptos</button>
-                </div>
-                <div class="flex flex-col gap-3">
-                    <div class="flex gap-2">
-                        <input id="trans-name" list="concepts-datalist" type="text" placeholder="Concepto (ej. Arriendo)" class="flex-1 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-2 text-sm outline-none dark:text-white transition-colors">
-                        <datalist id="concepts-datalist"></datalist>
-                        <select id="trans-cat" class="bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2 text-xs outline-none dark:text-white transition-colors">
-                            <option value="needs">Fijos</option>
-                            <option value="wants">Gustos</option>
-                            <option value="savings">Ahorro</option>
-                            <option value="extra">Extra (+)</option>
-                        </select>
-                    </div>
-                    
-                    <div class="flex items-center gap-2 h-10">
-                         <input id="trans-amount" type="text" inputmode="numeric" class="flex-1 h-full bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 text-sm font-mono outline-none dark:text-white transition-colors" placeholder="$ 0" oninput="formatInput(this)">
-                         
-                         <!-- Opción Impuesto Personalizable -->
-                         <label class="checkbox-wrapper flex items-center gap-2 cursor-pointer bg-gray-50 dark:bg-slate-800 px-3 h-full rounded-lg border border-gray-100 dark:border-slate-700 select-none">
-                             <input type="checkbox" id="trans-tax" class="hidden">
-                             <div class="w-4 h-4 border-2 border-gray-400 rounded flex items-center justify-center transition-colors">
-                                 <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                             </div>
-                             <span id="tax-label" class="text-[10px] font-bold text-gray-500 dark:text-gray-400 whitespace-nowrap">4x1000</span>
-                         </label>
-
-                        <button onclick="addTransaction()" class="bg-indigo-600 text-white h-full px-4 rounded-lg font-bold shadow-lg hover:bg-indigo-700 active:scale-95 transition-transform flex items-center justify-center text-xl">+</button>
-                    </div>
+                <!-- Banner rápido copiar presupuesto del mes anterior -->
+                <div id="copy-budget-banner" class="hidden flex-1 flex items-center justify-between gap-3 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-4 py-2.5 rounded-xl">
+                    <span class="text-xs font-medium text-indigo-800 dark:text-indigo-200">Este mes no tiene presupuesto aún.</span>
+                    <button type="button" id="btn-banner-copy-budget" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
+                        📋 Copiar mes anterior
+                    </button>
                 </div>
             </div>
 
-            <!-- Historial -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-lg overflow-hidden">
-                <div class="p-4 border-b border-gray-200 dark:border-slate-800 flex flex-col gap-2">
-                    <div class="flex justify-between items-center">
-                        <span class="font-bold text-xs text-gray-500 dark:text-slate-400">Historial del Mes</span>
-                        <div class="text-right">
-                             <span id="history-total-display" class="font-mono text-xs font-bold text-gray-800 dark:text-white block"></span>
-                             <span id="tax-total-display" class="font-mono text-[9px] font-bold text-gray-400 block mt-0.5"></span>
+            <!-- GRID RESPONSIVE PRINCIPAL (1 col en móvil/tablet, 12 cols en PC) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+
+                <!-- COLUMNA IZQUIERDA: Resumen, Presupuesto Diario, Tarjetas, Gráficos y Reportes -->
+                <section class="lg:col-span-5 flex flex-col gap-5">
+                    <!-- Balance Card + Presupuesto Diario -->
+                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl">
+                        <div class="mb-4 text-center">
+                            <p class="text-indigo-100 text-[10px] uppercase font-bold tracking-wider mb-1">Disponible Real (Mes)</p>
+                            <h2 id="balance-main" class="text-4xl sm:text-5xl font-mono font-bold tracking-tight break-words">$ 0</h2>
+                            <div id="month-comparison" class="hidden mt-3"></div>
+                        </div>
+
+                        <!-- Presupuesto Diario Disponible -->
+                        <div class="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-[10px] uppercase tracking-wider text-indigo-100 font-bold">Hoy puedes gastar</p>
+                                <p id="daily-allowance-meta" class="text-[10px] text-white/80">Hoy gastado: $ 0</p>
+                            </div>
+                            <span id="daily-allowance-val" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-200">$ 0</span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-center">
+                            <div>
+                                <p class="text-[10px] opacity-75">Base</p>
+                                <p id="income-base" class="font-mono text-xs sm:text-sm font-semibold">$ 0</p>
+                            </div>
+                            <div class="border-x border-white/20">
+                                <p class="text-[10px] opacity-75">Extra</p>
+                                <p id="income-extra" class="font-mono text-xs sm:text-sm font-semibold text-emerald-300">+ $ 0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] opacity-75">Gastado</p>
+                                <p id="total-spent" class="font-mono text-xs sm:text-sm font-semibold text-rose-300">- $ 0</p>
+                            </div>
                         </div>
                     </div>
-                    <div id="filters-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-                </div>
-                <div id="history-list" class="max-h-80 overflow-y-auto custom-scrollbar"></div>
+
+                    <!-- Tarjetas Progreso -->
+                    <div id="cards-container" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-3"></div>
+
+                    <!-- Gráfico Distribución + Resumen Semanal (Lun-Dom) -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm flex flex-col items-center justify-center">
+                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-4">Distribución de Gastos</h4>
+                            <div id="pie-chart" class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full shadow-inner transition-all duration-500" style="background: #e2e8f0;">
+                                <div class="absolute inset-0 m-auto w-20 h-20 sm:w-24 sm:h-24 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center shadow-lg">
+                                    <span class="text-xs font-bold text-gray-400">Gastos</span>
+                                </div>
+                            </div>
+                            <div id="chart-legend" class="flex flex-wrap justify-center gap-4 mt-4 text-[11px] text-gray-500 dark:text-slate-400 font-medium"></div>
+                        </div>
+
+                        <!-- Resumen semanal + Top 3 + Gastos Hormiga -->
+                        <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-500 uppercase mb-3">Gasto por Día (Lun–Dom)</h4>
+                                <div id="weekly-chart" class="flex items-end gap-1.5"></div>
+                            </div>
+                            <div id="insights-panel" class="pt-3 border-t border-gray-100 dark:border-slate-800"></div>
+                        </div>
+                    </div>
+
+                    <!-- Botones Informe Mensual, PDF y Excel/CSV -->
+                    <div class="space-y-2.5">
+                        <button type="button" id="btn-report" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md text-xs sm:text-sm transition-colors">
+                            📈 Ver Informe Mensual de Cambios
+                        </button>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" id="btn-pdf" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                                📄 Extracto PDF
+                            </button>
+                            <button type="button" id="btn-csv" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                                📊 Excel / CSV
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- COLUMNA DERECHA: Gastos Rápidos, Formulario Detallado e Historial por Día -->
+                <section class="lg:col-span-7 flex flex-col gap-5">
+                    <!-- Barra de Gastos Rápidos (1 toque) -->
+                    <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm">
+                        <p class="text-[10px] font-bold uppercase text-gray-400 mb-2">⚡ Gasto Rápido (1 toque)</p>
+                        <div id="quick-expenses-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5"></div>
+                    </div>
+
+                    <!-- Formulario Agregar -->
+                    <div class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-lg">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                            <h3 class="font-bold text-gray-700 dark:text-white text-sm sm:text-base">Nuevo Movimiento</h3>
+                            <div class="flex items-center gap-3">
+                                <button type="button" id="btn-recurring" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 hover:underline">🔄 Recurrentes</button>
+                                <button type="button" id="btn-concepts" class="text-xs text-indigo-600 dark:text-indigo-400 font-bold flex items-center gap-1 hover:underline">📋 Conceptos</button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <input id="trans-name" list="concepts-datalist" type="text" placeholder="Concepto (ej. Almuerzo, Arriendo)" class="sm:col-span-6 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-2.5 text-sm outline-none dark:text-white transition-colors">
+                                <datalist id="concepts-datalist"></datalist>
+
+                                <select id="trans-cat" class="sm:col-span-3 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2.5 py-2.5 text-xs sm:text-sm outline-none dark:text-white transition-colors">
+                                    <option value="needs">Fijos</option>
+                                    <option value="wants">Gustos</option>
+                                    <option value="savings">Ahorro</option>
+                                    <option value="extra">Extra (+)</option>
+                                </select>
+
+                                <input id="trans-date" type="date" aria-label="Fecha del movimiento" class="sm:col-span-3 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2.5 py-2.5 text-xs outline-none dark:text-white transition-colors">
+                            </div>
+
+                            <!-- Subcategoría y Método de Pago -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <select id="trans-subcat" aria-label="Subcategoría" class="bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white transition-colors"></select>
+                                <select id="trans-payment" aria-label="Método de pago" class="bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white transition-colors"></select>
+                            </div>
+
+                            <!-- Nota opcional y Foto de Recibo -->
+                            <div class="flex items-center gap-2">
+                                <input id="trans-note" type="text" placeholder="Nota opcional (ej. con equipo, supermercado...)" class="flex-1 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-2 text-xs outline-none dark:text-white transition-colors">
+                                <label class="shrink-0 cursor-pointer bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 px-3 py-2 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 transition-colors">
+                                    <span id="trans-receipt-label">📷 Recibo</span>
+                                    <input id="trans-receipt-input" type="file" accept="image/*" capture="environment" class="hidden">
+                                </label>
+                            </div>
+
+                            <div class="flex items-center gap-2 h-11">
+                                <input id="trans-amount" type="text" inputmode="numeric" class="flex-1 h-full bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 text-sm font-mono outline-none dark:text-white transition-colors" placeholder="$ 0">
+
+                                <!-- Opción Impuesto Personalizable -->
+                                <label class="checkbox-wrapper flex items-center gap-2 cursor-pointer bg-gray-50 dark:bg-slate-800 px-3 h-full rounded-lg border border-gray-200 dark:border-slate-700 select-none">
+                                    <input type="checkbox" id="trans-tax" class="hidden">
+                                    <div class="w-4 h-4 border-2 border-gray-400 rounded flex items-center justify-center transition-colors">
+                                        <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <span id="tax-label" class="text-[11px] font-bold text-gray-500 dark:text-gray-400 whitespace-nowrap">4x1000</span>
+                                </label>
+
+                                <button type="button" id="btn-add-trans" class="bg-indigo-600 text-white h-full px-5 rounded-lg font-bold shadow-lg hover:bg-indigo-700 active:scale-95 transition-transform flex items-center justify-center text-xl" aria-label="Agregar movimiento">+</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Historial Agrupado por Día -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-lg overflow-hidden flex flex-col">
+                        <div class="p-4 border-b border-gray-200 dark:border-slate-800 flex flex-col gap-3">
+                            <div class="flex justify-between items-center gap-2">
+                                <span class="font-bold text-xs sm:text-sm text-gray-600 dark:text-slate-300">Historial Diario del Mes</span>
+                                <div class="text-right">
+                                    <span id="history-total-display" class="font-mono text-xs sm:text-sm font-bold text-gray-800 dark:text-white block"></span>
+                                    <span id="tax-total-display" class="font-mono text-[10px] font-bold text-gray-400 block mt-0.5"></span>
+                                </div>
+                            </div>
+
+                            <!-- Buscador en historial -->
+                            <input id="history-search" type="search" placeholder="🔍 Buscar concepto, nota, subcategoría o método..." class="w-full bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-2 text-xs sm:text-sm outline-none dark:text-white transition-colors">
+
+                            <div id="filters-container" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+                        </div>
+                        <div id="history-list" class="max-h-[28rem] lg:max-h-[38rem] overflow-y-auto custom-scrollbar"></div>
+                    </div>
+                </section>
             </div>
         </main>
 
-        <footer class="text-center py-8 mt-auto border-t border-gray-200 dark:border-slate-800/50 bg-gray-50 dark:bg-slate-950">
-            <p class="text-[10px] text-gray-500 dark:text-slate-500 font-medium">Desarrollado por <span class="text-indigo-600 dark:text-indigo-400 font-bold">Juan Miguel Rios Redondo</span></p>
+        <footer class="safe-footer text-center pt-6 mt-auto border-t border-gray-200 dark:border-slate-800/50 bg-gray-50 dark:bg-slate-950 px-4">
+            <p class="text-[11px] text-gray-500 dark:text-slate-500 font-medium">
+                Desarrollado por <span class="text-indigo-600 dark:text-indigo-400 font-bold">Juan Miguel Rios Redondo</span>
+            </p>
         </footer>
 
         <!-- MODAL CONFIGURACION -->
         <div id="modal-config" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
                 <div class="flex justify-between items-center mb-4 shrink-0">
                     <div>
                         <h2 class="text-lg font-bold text-gray-800 dark:text-white">Configuración</h2>
                         <p id="config-month-label" class="text-[10px] font-bold text-indigo-500 uppercase mt-0.5">---</p>
                     </div>
-                    <button onclick="closeConfig()" class="text-gray-400 text-xl">✕</button>
+                    <button type="button" id="btn-close-config" class="text-gray-400 hover:text-gray-600 text-xl p-1" aria-label="Cerrar configuración">✕</button>
                 </div>
-                
+
                 <div class="overflow-y-auto custom-scrollbar flex-1 space-y-5 px-1">
                     <div>
-                        <label class="text-xs font-bold text-gray-500 uppercase">Ingreso Mensual (Este Mes)</label>
-                        <input id="conf-income" type="text" inputmode="numeric" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg p-3 text-lg font-bold outline-none dark:text-white mt-1" placeholder="0" oninput="handleConfigIncome(this)">
+                        <div class="flex justify-between items-center">
+                            <label for="conf-income" class="text-xs font-bold text-gray-500 uppercase">Ingreso Mensual (Este Mes)</label>
+                            <button type="button" id="btn-copy-prev-budget" class="hidden text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">📋 Copiar mes anterior</button>
+                        </div>
+                        <input id="conf-income" type="text" inputmode="numeric" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg p-3 text-lg font-bold outline-none dark:text-white mt-1 font-mono" placeholder="0">
+                    </div>
+
+                    <!-- Respaldo en la Nube (Google Drive) -->
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-gray-700 dark:text-slate-200">☁️ Google Drive</p>
+                            <p id="conf-drive-summary" class="text-[10px] text-gray-400 mt-0.5 truncate">Sin cuenta vinculada (solo almacenamiento local)</p>
+                        </div>
+                        <button type="button" id="btn-open-drive-from-config" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors">
+                            Gestionar
+                        </button>
                     </div>
 
                     <!-- Configuración Impuesto -->
-                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-lg border border-gray-200 dark:border-slate-700">
-                         <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tasa Impuesto (x1000)</label>
-                         <div class="flex items-center gap-2">
-                             <input id="conf-tax-rate" type="number" class="w-16 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1 text-center text-sm outline-none dark:text-white font-mono" value="4" oninput="if(this.value<0)this.value=0">
-                             <span class="text-xs text-gray-400">Ej: 4 para 4x1000</span>
-                         </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700">
+                        <label for="conf-tax-rate" class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Tasa Impuesto (x1000)</label>
+                        <div class="flex items-center gap-2">
+                            <input id="conf-tax-rate" type="number" class="w-16 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1 text-center text-sm outline-none dark:text-white font-mono" value="4">
+                            <span class="text-xs text-gray-400">Ej: 4 para 4x1000 (0 para desactivar)</span>
+                        </div>
+                    </div>
+
+                    <!-- Modo Distribución Automática según uso -->
+                    <div class="bg-indigo-50/70 dark:bg-indigo-950/30 p-3 rounded-xl border border-indigo-200 dark:border-indigo-800/50 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-indigo-800 dark:text-indigo-200">✨ Distribución Automática</p>
+                            <p class="text-[10px] text-indigo-600/80 dark:text-indigo-300/80">Se adapta sola según tu historial de uso real</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="conf-auto-dist" class="sr-only peer" checked>
+                            <div class="w-10 h-5 bg-gray-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
                     </div>
 
                     <div class="space-y-4">
                         <div class="flex justify-between text-xs font-bold text-gray-500 border-b border-gray-200 dark:border-slate-700 pb-1">
                             <span id="dist-total-lbl">Distribución</span>
-                            <button onclick="applyDefaultDist()" class="text-indigo-600 hover:underline">Restablecer 50/30/20</button>
+                            <button type="button" id="btn-recalc-auto" class="text-indigo-600 hover:underline">✨ Calcular según mi uso</button>
                         </div>
                         <div id="config-rows"></div>
                     </div>
                 </div>
 
-                <div class="shrink-0 space-y-3 pt-4 border-t border-gray-200 dark:border-slate-800 mt-2">
-                    <button onclick="saveConfig()" id="btn-save-config" class="w-full py-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 transition-colors">Guardar Cambios</button>
-                    
+                <div class="shrink-0 space-y-2.5 pt-4 border-t border-gray-200 dark:border-slate-800 mt-2">
+                    <button type="button" id="btn-save-config" class="w-full py-3 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-lg hover:bg-indigo-700 transition-colors">Guardar Cambios</button>
+
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="exportData()" class="py-2 bg-gray-100 dark:bg-slate-800 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700">⬇️ Backup</button>
+                        <button type="button" id="btn-export" class="py-2 bg-gray-100 dark:bg-slate-800 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700">⬇️ Backup</button>
                         <label class="flex justify-center items-center gap-2 py-2 bg-gray-100 dark:bg-slate-800 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 cursor-pointer">
-                            ⬆️ Restaurar <input type="file" onchange="importData(this)" class="hidden" accept=".json">
+                            ⬆️ Restaurar <input id="input-import" type="file" class="hidden" accept=".json">
                         </label>
                     </div>
 
-                    <!-- BOTONES BORRAR -->
-                    <button onclick="clearMonthTransactions()" class="w-full py-2 bg-yellow-50 dark:bg-yellow-900/10 text-yellow-600 dark:text-yellow-400 rounded-lg text-xs font-bold border border-yellow-200 dark:border-yellow-800/30">🧹 Limpiar Movimientos (Este Mes)</button>
-                    
-                    <button onclick="resetMonth()" class="w-full py-2 bg-orange-50 dark:bg-orange-900/10 text-orange-600 dark:text-orange-400 rounded-lg text-xs font-bold border border-orange-200 dark:border-orange-800/30">🗑️ Reiniciar Mes (Config + Datos)</button>
-                    
-                    <button onclick="resetAll()" class="w-full text-xs text-rose-500 hover:underline text-center py-2">🔥 Reiniciar de Fábrica</button>
+                    <button type="button" id="btn-clear-month" class="w-full py-2 bg-yellow-50 dark:bg-yellow-900/10 text-yellow-600 dark:text-yellow-400 rounded-lg text-xs font-bold border border-yellow-200 dark:border-yellow-800/30">🧹 Limpiar Movimientos (Este Mes)</button>
+                    <button type="button" id="btn-reset-month" class="w-full py-2 bg-orange-50 dark:bg-orange-900/10 text-orange-600 dark:text-orange-400 rounded-lg text-xs font-bold border border-orange-200 dark:border-orange-800/30">🗑️ Reiniciar Mes (Config + Datos)</button>
+                    <button type="button" id="btn-reset-all" class="w-full text-xs text-rose-500 hover:underline text-center py-1.5">🔥 Reiniciar de Fábrica</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- MODAL INFORME MENSUAL DE CAMBIOS -->
+        <div id="modal-report" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[88vh]">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">📈 Informe Mensual</h3>
+                        <p class="text-[11px] text-gray-400">Qué cambió respecto al mes anterior</p>
+                    </div>
+                    <button type="button" id="btn-close-report" class="text-gray-400 hover:text-gray-600 p-1 text-lg" aria-label="Cerrar informe">✕</button>
+                </div>
+                <div id="report-content" class="flex-1 overflow-y-auto custom-scrollbar pr-1"></div>
+            </div>
+        </div>
+
+        <!-- MODAL AYUDA E IDEAL FINANCIERO -->
+        <div id="modal-help" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">❓ Ayuda e Ideal Financiero</h3>
+                        <p class="text-[11px] text-gray-400">Guía de herramientas y cuánto te falta para tu meta</p>
+                    </div>
+                    <button type="button" id="btn-close-help" class="text-gray-400 hover:text-gray-600 p-1 text-lg" aria-label="Cerrar ayuda">✕</button>
+                </div>
+
+                <div class="flex gap-2 mb-4 shrink-0">
+                    <button type="button" id="tab-help-ideal" class="flex-1 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white">🎯 Mi Ideal Financiero</button>
+                    <button type="button" id="tab-help-guide" class="flex-1 py-2 rounded-lg text-xs font-bold bg-gray-100 dark:bg-slate-800 text-gray-500">📖 Guía de Herramientas</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto custom-scrollbar pr-1">
+                    <div id="panel-help-ideal">
+                        <div id="help-ideal-content"></div>
+                    </div>
+
+                    <div id="panel-help-guide" class="hidden space-y-2.5 text-xs text-gray-600 dark:text-slate-300">
+                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">💵 Presupuesto Diario ("Hoy puedes gastar")</p>
+                            <p>Divide tu disponible real entre los días que faltan del mes para que sepas exactamente cuánto puedes gastar hoy sin descuadrarte.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">⚡ Gastos Rápidos (1 toque)</p>
+                            <p>Botones personalizables para gastos diarios repetitivos (café, pasaje, almuerzo). Un toque registra el gasto al instante con opción de Deshacer.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">✨ Distribución Automática según tu uso</p>
+                            <p>En lugar de imponerte porcentajes fijos, la app aprende de tus hábitos de gasto y ajusta los topes automáticamente. También puedes editarlos manualmente en Configuración.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">📈 Informe Mensual y Gastos Hormiga</p>
+                            <p>Compara cada mes contra el anterior, muestra qué subcategorías subieron o bajaron, el gasto por día de la semana (Lun–Dom) y suma tus gastos hormiga (≤ $20.000).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">🏷️ Subcategorías, Método de Pago, Notas y Recibos</p>
+                            <p>Registra con detalle en qué gastaste, cómo pagaste (Efectivo, Nequi, Tarjeta, etc.), añade notas y adjunta la foto comprimida de tu factura.</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">☁️ Google Drive, Offline y Exportación (PDF / Excel)</p>
+                            <p>Funciona sin internet en todo momento. Si vinculas tu cuenta de Google Drive, tus datos se respaldan en tu propia nube y puedes descargar extractos en PDF o Excel (CSV).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL GASTOS RÁPIDOS -->
+        <div id="modal-quick" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[88vh]">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white">⚡ Botones de Gasto Rápido</h3>
+                        <p class="text-[11px] text-gray-400">Personaliza tus accesos diarios de 1 toque</p>
+                    </div>
+                    <button type="button" id="btn-close-quick" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Cerrar gastos rápidos">✕</button>
+                </div>
+
+                <div class="space-y-2 mb-4 shrink-0">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="quick-name" type="text" placeholder="Ej. Café, Bus" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs outline-none dark:text-white">
+                        <input id="quick-amount" type="text" inputmode="numeric" placeholder="$ 0" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs font-mono outline-none dark:text-white">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <select id="quick-cat" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2 py-2 text-xs outline-none dark:text-white">
+                            <option value="wants">Gustos</option>
+                            <option value="needs">Fijos</option>
+                            <option value="savings">Ahorro</option>
+                        </select>
+                        <select id="quick-subcat" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2 py-2 text-xs outline-none dark:text-white"></select>
+                        <select id="quick-payment" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2 py-2 text-xs outline-none dark:text-white"></select>
+                    </div>
+                    <button type="button" id="btn-add-quick" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">+ Agregar botón rápido</button>
+                </div>
+
+                <div id="quick-list-ui" class="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2"></div>
             </div>
         </div>
 
         <!-- MODAL CONCEPTOS -->
         <div id="modal-concepts" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
             <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 border border-gray-200 dark:border-slate-800">
-                <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-gray-800 dark:text-white">Conceptos</h3><button onclick="closeConcepts()" class="text-gray-400">✕</button></div>
-                <div class="flex gap-2 mb-4"><input id="new-concept-input" class="flex-1 bg-gray-100 dark:bg-slate-800 rounded px-3 py-2 text-sm outline-none dark:text-white" placeholder="Nuevo..."><button onclick="addConcept()" class="bg-indigo-600 text-white rounded px-3 font-bold">+</button></div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-gray-800 dark:text-white">Conceptos</h3>
+                    <button type="button" id="btn-close-concepts" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Cerrar conceptos">✕</button>
+                </div>
+                <div class="flex gap-2 mb-4">
+                    <input id="new-concept-input" class="flex-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-sm outline-none dark:text-white" placeholder="Nuevo concepto...">
+                    <button type="button" id="btn-add-concept" class="bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg px-4 font-bold">+</button>
+                </div>
                 <div id="concepts-list-ui" class="max-h-60 overflow-y-auto custom-scrollbar flex flex-col gap-2"></div>
+            </div>
+        </div>
+
+        <!-- MODAL GASTOS RECURRENTES -->
+        <div id="modal-recurring" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[88vh]">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white">Gastos Recurrentes</h3>
+                        <p class="text-[11px] text-gray-400">Carga tus gastos fijos del mes en un clic</p>
+                    </div>
+                    <button type="button" id="btn-close-recurring" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Cerrar recurrentes">✕</button>
+                </div>
+
+                <div class="space-y-2.5 mb-4 shrink-0">
+                    <div class="flex gap-2">
+                        <input id="rec-name" type="text" placeholder="Ej. Arriendo, Internet" class="flex-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-sm outline-none dark:text-white">
+                        <select id="rec-cat" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2 py-2 text-xs outline-none dark:text-white">
+                            <option value="needs">Fijos</option>
+                            <option value="wants">Gustos</option>
+                            <option value="savings">Ahorro</option>
+                            <option value="extra">Extra (+)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2 h-10">
+                        <input id="rec-amount" type="text" inputmode="numeric" placeholder="$ 0" class="flex-1 h-full bg-gray-100 dark:bg-slate-800 rounded-lg px-3 text-sm font-mono outline-none dark:text-white">
+                        <label class="checkbox-wrapper flex items-center gap-1.5 cursor-pointer bg-gray-50 dark:bg-slate-800 px-2.5 h-full rounded-lg border border-gray-200 dark:border-slate-700 select-none">
+                            <input type="checkbox" id="rec-tax" class="hidden">
+                            <div class="w-4 h-4 border-2 border-gray-400 rounded flex items-center justify-center transition-colors">
+                                <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                            </div>
+                            <span id="rec-tax-label" class="text-[10px] font-bold text-gray-500 dark:text-gray-400">4x1000</span>
+                        </label>
+                        <button type="button" id="btn-add-recurring" class="bg-indigo-600 hover:bg-indigo-700 text-white h-full px-4 rounded-lg font-bold">+</button>
+                    </div>
+                </div>
+
+                <div id="recurring-list-ui" class="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2 mb-4"></div>
+
+                <button type="button" id="btn-apply-recurring" class="shrink-0 w-full py-3 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white transition-colors">
+                    🔄 Cargar recurrentes en este mes
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL EDITAR MOVIMIENTO -->
+        <div id="modal-edit-trans" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                <div class="flex justify-between items-center">
+                    <h3 class="font-bold text-gray-800 dark:text-white">Editar Movimiento</h3>
+                    <button type="button" id="btn-close-edit" class="text-gray-400 hover:text-gray-600 p-1" aria-label="Cerrar edición">✕</button>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="edit-trans-name" class="text-[11px] font-bold text-gray-500 uppercase">Concepto</label>
+                        <input id="edit-trans-name" type="text" class="w-full mt-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2.5 text-sm outline-none dark:text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="edit-trans-cat" class="text-[11px] font-bold text-gray-500 uppercase">Categoría</label>
+                            <select id="edit-trans-cat" class="w-full mt-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2.5 text-xs outline-none dark:text-white">
+                                <option value="needs">Fijos</option>
+                                <option value="wants">Gustos</option>
+                                <option value="savings">Ahorro</option>
+                                <option value="extra">Extra (+)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="edit-trans-date" class="text-[11px] font-bold text-gray-500 uppercase">Fecha</label>
+                            <input id="edit-trans-date" type="date" class="w-full mt-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2.5 text-xs outline-none dark:text-white">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="edit-trans-subcat" class="text-[11px] font-bold text-gray-500 uppercase">Subcategoría</label>
+                            <select id="edit-trans-subcat" class="w-full mt-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2.5 text-xs outline-none dark:text-white"></select>
+                        </div>
+                        <div>
+                            <label for="edit-trans-payment" class="text-[11px] font-bold text-gray-500 uppercase">Método de pago</label>
+                            <select id="edit-trans-payment" class="w-full mt-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2.5 text-xs outline-none dark:text-white"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="edit-trans-note" class="text-[11px] font-bold text-gray-500 uppercase">Nota</label>
+                        <input id="edit-trans-note" type="text" placeholder="Nota opcional..." class="w-full mt-1 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs outline-none dark:text-white">
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-gray-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-gray-200 dark:border-slate-700">
+                        <span id="edit-receipt-status" class="text-[11px] text-gray-500 dark:text-slate-300">Sin foto de recibo</span>
+                        <div class="flex items-center gap-2">
+                            <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">
+                                📷 Foto <input id="edit-trans-receipt-input" type="file" accept="image/*" capture="environment" class="hidden">
+                            </label>
+                            <button type="button" id="btn-clear-edit-receipt" class="hidden px-2 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 text-[11px] font-bold">Quitar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="edit-trans-amount" class="text-[11px] font-bold text-gray-500 uppercase">Monto base</label>
+                        <div class="flex items-center gap-2 mt-1 h-10">
+                            <input id="edit-trans-amount" type="text" inputmode="numeric" class="flex-1 h-full bg-gray-100 dark:bg-slate-800 rounded-lg px-3 text-sm font-mono outline-none dark:text-white">
+                            <label class="checkbox-wrapper flex items-center gap-1.5 cursor-pointer bg-gray-50 dark:bg-slate-800 px-3 h-full rounded-lg border border-gray-200 dark:border-slate-700 select-none">
+                                <input type="checkbox" id="edit-trans-tax" class="hidden">
+                                <div class="w-4 h-4 border-2 border-gray-400 rounded flex items-center justify-center transition-colors">
+                                    <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                </div>
+                                <span id="edit-tax-label" class="text-[10px] font-bold text-gray-500 dark:text-gray-400">4x1000</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-save-edit" class="w-full py-3 rounded-xl font-bold text-sm bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+                    Guardar Cambios
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL VER RECIBO -->
+        <div id="modal-receipt" class="hidden fixed inset-0 bg-black/85 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-4 border border-gray-200 dark:border-slate-800 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 id="receipt-preview-title" class="font-bold text-sm text-gray-800 dark:text-white truncate">Recibo</h3>
+                    <button type="button" id="btn-close-receipt" class="text-gray-400 hover:text-gray-600 p-1">✕</button>
+                </div>
+                <img id="receipt-preview-img" src="" alt="Foto del recibo" class="w-full max-h-[70vh] object-contain rounded-xl bg-black/5">
+            </div>
+        </div>
+
+        <!-- MODAL GOOGLE DRIVE -->
+        <div id="modal-drive" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">☁️ Google Drive</h3>
+                        <p class="text-[11px] text-gray-400">Cada usuario guarda sus datos en su propia nube</p>
+                    </div>
+                    <button type="button" id="btn-close-drive" class="text-gray-400 hover:text-gray-600 p-1 text-lg" aria-label="Cerrar Google Drive">✕</button>
+                </div>
+
+                <div class="bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-1">
+                    <p id="drive-account-status" class="text-xs font-bold text-gray-700 dark:text-slate-200">Ninguna cuenta de Google Drive vinculada</p>
+                    <p id="drive-last-sync" class="text-[11px] text-gray-400">Conecta cualquier cuenta de Google para guardar tu respaldo en la nube.</p>
+                </div>
+
+                <button type="button" id="btn-drive-connect" class="w-full py-3 rounded-xl font-bold text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md transition-colors">
+                    ☁️ Conectar cuenta de Google Drive
+                </button>
+
+                <div id="drive-connected-actions" class="hidden space-y-3 pt-2 border-t border-gray-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between bg-gray-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700">
+                        <div>
+                            <p class="text-xs font-bold text-gray-700 dark:text-slate-200">Sincronización automática</p>
+                            <p class="text-[10px] text-gray-400">Sube cambios automáticamente al haber internet</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="drive-auto-sync" class="sr-only peer" checked>
+                            <div class="w-10 h-5 bg-gray-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="btn-drive-upload" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">⬆️ Subir ahora</button>
+                        <button type="button" id="btn-drive-download" class="py-2.5 px-3 rounded-xl bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-200 text-xs font-bold border border-gray-200 dark:border-slate-700 transition-colors">⬇️ Descargar</button>
+                    </div>
+
+                    <button type="button" id="btn-drive-disconnect" class="w-full py-2 text-xs font-semibold text-rose-500 hover:underline">
+                        Desconectar cuenta de Google
+                    </button>
+                </div>
+
+                <!-- Configuración OAuth Client ID -->
+                <details class="bg-gray-50 dark:bg-slate-800/40 rounded-xl border border-gray-200 dark:border-slate-700/70 p-3 text-xs">
+                    <summary class="font-bold text-gray-600 dark:text-slate-300 cursor-pointer select-none">⚙️ Configuración OAuth (Client ID)</summary>
+                    <div class="mt-2.5 space-y-2">
+                        <p class="text-[11px] text-gray-400 leading-relaxed">
+                            Pega tu <strong>OAuth 2.0 Client ID</strong> de Google Cloud Console (o defínelo de forma permanente en <code>js/constants.js</code>). Funciona para cualquier usuario con cuenta de Google.
+                        </p>
+                        <input id="drive-client-id" type="text" placeholder="123456789-xxxx.apps.googleusercontent.com" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2.5 py-2 text-[11px] font-mono outline-none dark:text-white">
+                    </div>
+                </details>
+            </div>
+        </div>
+
+        <!-- MODAL CONFIRMACIÓN PERSONALIZADO -->
+        <div id="modal-confirm" class="hidden fixed inset-0 bg-black/80 z-[65] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4 shadow-2xl">
+                <div>
+                    <h3 id="confirm-title" class="font-bold text-base text-gray-800 dark:text-white">Confirmar</h3>
+                    <p id="confirm-message" class="text-xs text-gray-500 dark:text-slate-400 mt-1.5 leading-relaxed"></p>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="btn-confirm-cancel" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">Cancelar</button>
+                    <button type="button" id="btn-confirm-ok" class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-indigo-600 text-white transition-colors">Confirmar</button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- LOGICA JS -->
-    <script>
-        // --- LLAVE MAESTRA ---
-        const DB_KEY = 'finanzas_v78_custom_tax';
-        
-        // --- LLAVES ANTERIORES PARA MIGRAR DATOS ---
-        const OLD_KEYS = [
-            'finanzas_app_production',
-            'finanzas_v75_final_perfect', 
-            'finanzas_v73_precision_fix', 
-            'finanzas_v66_clean_monthly', 
-            'finanzas_v54_data'
-        ];
+    <!-- CONTENEDOR DE TOASTS -->
+    <div id="toast-container" class="safe-toast-container fixed left-1/2 -translate-x-1/2 lg:left-auto lg:right-6 lg:translate-x-0 z-[70] w-[calc(100%-2rem)] max-w-sm flex flex-col gap-2 pointer-events-none"></div>
 
-        // DATOS INICIALES
-        const INITIAL_DATA = {
-            monthlyBudgets: {},
-            defaultConfig: { income: 0, mNeeds: 0, mWants: 0, mSavings: 0, pNeeds: 50, pWants: 30, pSavings: 20 },
-            transactions: [],
-            concepts: [],
-            isDark: false,
-            taxRate: 4 // Tasa por defecto: 4x1000
-        };
-
-        const CATEGORY_ICONS = { needs: '🏠', wants: '🎉', savings: '🐷', extra: '💎' };
-        
-        let state = INITIAL_DATA;
-        let currentDate = new Date();
-        let currentFilter = 'all';
-
-        const THEME = {
-            needs: { label: 'Fijos', color: 'bg-blue-500', text: 'text-blue-500' },
-            wants: { label: 'Gustos', color: 'bg-pink-500', text: 'text-pink-500' },
-            savings: { label: 'Ahorro', color: 'bg-emerald-500', text: 'text-emerald-500' },
-            extra: { label: 'Extra', color: 'bg-purple-500', text: 'text-purple-500' }
-        };
-
-        function formatCOP(num) { return new Intl.NumberFormat('es-CO').format(num); }
-        function parseClean(str) { return parseFloat(String(str).replace(/\./g, '').replace(/,/g, '.')) || 0; }
-        function formatInput(el) { let val = el.value.replace(/\D/g, ''); el.value = val !== '' ? new Intl.NumberFormat('es-CO').format(parseInt(val)) : ''; }
-        function getMonthKey(d) { return `${d.getFullYear()}-${d.getMonth()}`; }
-
-        function getMonthlyBudget(date) {
-            const key = getMonthKey(date);
-            if (state.monthlyBudgets && state.monthlyBudgets[key]) {
-                return state.monthlyBudgets[key];
-            }
-            return { income: 0, mNeeds: 0, mWants: 0, mSavings: 0, pNeeds: 50, pWants: 30, pSavings: 20 };
-        }
-
-        // --- SISTEMA DE CARGA Y MIGRACIÓN ---
-        function loadData() {
-            // 1. Intentar cargar la base de datos actual
-            const masterData = localStorage.getItem(DB_KEY);
-            if (masterData) return JSON.parse(masterData);
-
-            // 2. Si no existe, buscar datos antiguos y migrarlos
-            for (let oldKey of OLD_KEYS) {
-                const oldData = localStorage.getItem(oldKey);
-                if (oldData) {
-                    console.log("Migrando datos de: " + oldKey);
-                    const parsed = JSON.parse(oldData);
-                    // Asegurar compatibilidad
-                    if(!parsed.monthlyBudgets) parsed.monthlyBudgets = {};
-                    return { ...INITIAL_DATA, ...parsed };
-                }
-            }
-            return INITIAL_DATA;
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('loader').style.opacity = '0';
-            setTimeout(() => document.getElementById('loader').remove(), 500);
-            
-            // Cargar datos (o migrar)
-            state = loadData();
-            // Asegurar que taxRate exista en datos migrados
-            if (state.taxRate === undefined) state.taxRate = 4;
-            
-            saveState();
-            
-            if (state.isDark) document.documentElement.classList.add('dark');
-            document.getElementById('btn-theme').innerText = state.isDark ? '☀️' : '🌙';
-            
-            // Actualizar etiqueta del impuesto en UI
-            updateTaxLabel();
-
-            renderConfigRows();
-            renderFilters();
-            
-            const budget = getMonthlyBudget(currentDate);
-            if (budget.income === 0 && state.transactions.length === 0) openConfig();
-            
-            render();
-        });
-
-        function saveState() { localStorage.setItem(DB_KEY, JSON.stringify(state)); render(); }
-        function goToCurrentMonth() { currentDate = new Date(); render(); }
-        
-        function updateTaxLabel() {
-             const label = document.getElementById('tax-label');
-             if(label) label.innerText = `${state.taxRate}x1000`;
-        }
-
-        function render() {
-            const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-            document.getElementById('current-month-display').innerText = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
-
-            const budget = getMonthlyBudget(currentDate);
-
-            const monthTrans = state.transactions.filter(t => {
-                const d = new Date(t.date);
-                return d.getMonth() === currentDate.getMonth() && d.getFullYear() === currentDate.getFullYear();
-            }).sort((a,b) => b.id - a.id);
-
-            let spent = { needs: 0, wants: 0, savings: 0, extra: 0 };
-            let totalSpent = 0, totalExtra = 0;
-            let totalTax = 0;
-
-            monthTrans.forEach(t => {
-                if (t.tax) totalTax += t.tax;
-                
-                if(t.category === 'extra') totalExtra += t.amount;
-                else {
-                    spent[t.category] = (spent[t.category] || 0) + t.amount;
-                    totalSpent += t.amount;
-                }
-            });
-
-            const balance = (budget.income + totalExtra) - totalSpent;
-            const limits = { needs: budget.mNeeds, wants: budget.mWants, savings: budget.mSavings };
-
-            document.getElementById('balance-main').innerText = `$ ${formatCOP(balance)}`;
-            document.getElementById('income-base').innerText = `$ ${formatCOP(budget.income)}`;
-            document.getElementById('income-extra').innerText = `+ $ ${formatCOP(totalExtra)}`;
-            document.getElementById('total-spent').innerText = `- $ ${formatCOP(totalSpent)}`;
-            document.getElementById('tax-total-display').innerText = totalTax > 0 ? `Impuestos (${state.taxRate}x1000): $ ${formatCOP(totalTax)}` : '';
-
-            const cardsCont = document.getElementById('cards-container');
-            cardsCont.innerHTML = '';
-            
-            ['needs', 'wants', 'savings'].forEach(k => {
-                const limit = limits[k] || 1;
-                const s = spent[k];
-                const pct = limit > 0 ? Math.min((s/limit)*100, 100) : 0;
-                const rem = limit - s;
-                const isOver = rem < 0;
-                const t = THEME[k];
-                
-                const pKey = 'p' + k.charAt(0).toUpperCase() + k.slice(1);
-                const pctStored = budget[pKey] || 0;
-
-                cardsCont.innerHTML += `
-                <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl p-3 shadow-sm fade-in">
-                    <div class="flex justify-between items-center mb-2">
-                        <div class="flex items-center gap-1.5">
-                            <span class="text-lg">${CATEGORY_ICONS[k]}</span>
-                            <div><h3 class="font-bold text-xs uppercase ${t.text}">${t.label}</h3><span class="text-[10px] text-gray-400">Asig: ${pctStored}%</span></div>
-                        </div>
-                        <div class="text-right"><p class="text-[9px] uppercase text-gray-400 font-bold">Tope</p><p class="text-xs font-mono font-bold dark:text-white">$ ${formatCOP(limit)}</p></div>
-                    </div>
-                    <div class="h-1.5 w-full bg-gray-200 dark:bg-slate-800 rounded-full overflow-hidden mb-1">
-                        <div class="h-full transition-all duration-500 ${isOver ? 'bg-red-500' : t.color}" style="width: ${isOver ? 100 : pct}%"></div>
-                    </div>
-                    <div class="flex justify-between text-xs items-center"><span class="font-mono font-bold ${t.text}">$ ${formatCOP(s)}</span><span class="font-mono font-bold ${isOver ? 'text-red-500' : 'text-gray-500 dark:text-slate-400'}">${isOver ? 'Exceso: ' : 'Disp: '}$ ${formatCOP(Math.abs(rem))}</span></div>
-                </div>`;
-            });
-
-            const totalPie = totalSpent || 1;
-            const pN = (spent.needs / totalPie) * 100;
-            const pW = (spent.wants / totalPie) * 100;
-            const pS = (spent.savings / totalPie) * 100;
-            const grad = totalSpent > 0 ? `conic-gradient(#3b82f6 0% ${pN}%, #ec4899 ${pN}% ${pN+pW}%, #10b981 ${pN+pW}% 100%)` : '#e2e8f0';
-            document.getElementById('pie-chart').style.background = grad;
-
-            document.getElementById('chart-legend').innerHTML = `
-                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-blue-500"></div>Fijos ${pN.toFixed(0)}%</div>
-                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-pink-500"></div>Gustos ${pW.toFixed(0)}%</div>
-                <div class="flex items-center gap-1"><div class="w-2 h-2 rounded-full bg-emerald-500"></div>Ahorro ${pS.toFixed(0)}%</div>
-            `;
-
-            renderHistory(monthTrans);
-
-            const dl = document.getElementById('concepts-datalist');
-            dl.innerHTML = state.concepts.map(c => `<option value="${c}">`).join('');
-            
-            const clList = document.getElementById('concepts-list-ui');
-            clList.innerHTML = state.concepts.map((c, i) => `
-                <div class="flex justify-between items-center bg-gray-50 dark:bg-slate-800 px-3 py-2 rounded-lg border border-gray-100 dark:border-slate-700">
-                    <span class="text-sm dark:text-white">${c}</span>
-                    <button onclick="removeConcept(${i})" class="text-gray-400 hover:text-red-500">✕</button>
-                </div>
-            `).join('');
-
-            document.querySelectorAll('#filters-container button').forEach(btn => {
-                if(btn.dataset.cat === currentFilter) {
-                    btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
-                    btn.classList.remove('bg-white', 'dark:bg-slate-900', 'text-gray-500', 'dark:text-slate-400');
-                } else {
-                    btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
-                    btn.classList.add('bg-white', 'dark:bg-slate-900', 'text-gray-500', 'dark:text-slate-400');
-                }
-            });
-            
-            // Actualizar etiqueta del impuesto en UI principal si es necesario (se hace en init y config)
-            updateTaxLabel();
-        }
-
-        function renderFilters() {
-            const cont = document.getElementById('filters-container');
-            const cats = ['all', 'needs', 'wants', 'savings', 'extra'];
-            const labels = {all:'Todo', needs:'Fijos', wants:'Gustos', savings:'Ahorro', extra:'Extra'};
-            cont.innerHTML = cats.map(c => `
-                <button onclick="setFilter('${c}')" data-cat="${c}" class="px-3 py-1 rounded-full text-[10px] font-bold whitespace-nowrap border transition-colors bg-white dark:bg-slate-900 text-gray-500 dark:text-slate-400 border-gray-200 dark:border-slate-700">${labels[c]}</button>
-            `).join('');
-        }
-
-        function setFilter(c) { currentFilter = c; render(); }
-
-        function renderHistory(list) {
-            const cont = document.getElementById('history-list');
-            const subtotalEl = document.getElementById('history-total-display');
-            let filtered = currentFilter === 'all' ? list : list.filter(t => t.category === currentFilter);
-            
-            let subtotal = 0;
-            filtered.forEach(t => { if(t.category === 'extra') subtotal += t.amount; else subtotal += t.amount; }); 
-            
-            let subtotalText = "";
-            if (['needs', 'wants', 'savings'].includes(currentFilter)) {
-                 const sum = filtered.reduce((a,b) => a + b.amount, 0);
-                 subtotalText = `Total: $ ${formatCOP(sum)}`;
-            } else if (currentFilter === 'extra') {
-                 const sum = filtered.reduce((a,b) => a + b.amount, 0);
-                 subtotalText = `Total: +$ ${formatCOP(sum)}`;
-            } else {
-                 subtotalText = `Neto: $ ${formatCOP(subtotal)}`;
-            }
-            subtotalEl.innerText = subtotalText;
-
-            if(filtered.length === 0) { cont.innerHTML = '<div class="p-8 text-center text-gray-400 text-xs">Sin registros.</div>'; return; }
-
-            cont.innerHTML = filtered.map(t => `
-                <div class="flex justify-between items-center p-3 border-b border-gray-100 dark:border-slate-800 fade-in">
-                    <div class="flex items-center gap-3">
-                        <div class="text-lg">${getIcon(t.name, t.category)}</div>
-                        <div>
-                            <p class="text-xs font-bold text-gray-800 dark:text-white">${t.name}</p>
-                            <p class="text-[9px] text-gray-400">
-                                ${new Date(t.date).getDate()}/${new Date(t.date).getMonth()+1}
-                                ${t.tax ? `<span class="text-indigo-500 font-bold ml-1">(+${state.taxRate || 4}x1000)</span>` : ''}
-                            </p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-mono text-xs font-bold ${t.category==='extra'?'text-purple-500':'text-gray-600 dark:text-slate-300'}">
-                            ${t.category==='extra'?'':'-'} ${formatCOP(t.amount)}
-                        </span>
-                        <button onclick="deleteTrans(${t.id})" class="text-gray-300 hover:text-red-500 text-sm">🗑️</button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function renderConfigRows() {
-            const container = document.getElementById('config-rows');
-            const items = [{k:'Needs', l:'Fijos'}, {k:'Wants', l:'Gustos'}, {k:'Savings', l:'Ahorro'}];
-            container.innerHTML = items.map(i => `
-                <div class="space-y-1">
-                    <div class="flex justify-between items-end"><span class="text-xs font-bold text-gray-700 dark:text-slate-200">${i.l}</span><button onclick="autoFill('p${i.k}')" class="text-[10px] text-gray-500 bg-gray-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-gray-200 dark:border-slate-700">⚡ Auto</button></div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="relative"><input id="conf-p${i.k}" type="number" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded px-2 py-2 text-right text-sm outline-none dark:text-white" oninput="updateFromPercent('${i.k}')" placeholder="0"><span class="absolute right-7 top-2 text-xs text-gray-400 pointer-events-none">%</span></div>
-                        <div class="relative"><span class="absolute left-2 top-2 text-xs text-gray-400 pointer-events-none">$</span><input id="conf-m${i.k}" type="text" inputmode="numeric" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded px-2 py-2 pl-5 text-right text-sm outline-none dark:text-white font-mono" oninput="updateFromMoney('${i.k}', this)" placeholder="0"></div>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function handleConfigIncome(el) {
-            formatInput(el);
-            const inc = parseClean(el.value);
-            ['Needs', 'Wants', 'Savings'].forEach(k => {
-                const p = parseFloat(document.getElementById(`conf-p${k}`).value) || 0;
-                const m = (inc * (p / 100)).toFixed(0);
-                document.getElementById(`conf-m${k}`).value = formatCOP(m);
-            });
-            updateTotalP();
-        }
-
-        function updateFromPercent(key) {
-            const inc = parseClean(document.getElementById('conf-income').value);
-            const p = parseFloat(document.getElementById(`conf-p${key}`).value) || 0;
-            const m = (inc * (p / 100)).toFixed(0);
-            document.getElementById(`conf-m${key}`).value = formatCOP(m);
-            updateTotalP();
-        }
-
-        function updateFromMoney(key, el) {
-            formatInput(el);
-            const m = parseClean(el.value);
-            const inc = parseClean(document.getElementById('conf-income').value);
-            if (inc > 0) {
-                const p = ((m / inc) * 100).toFixed(2);
-                document.getElementById(`conf-p${key}`).value = parseFloat(p);
-            }
-            updateTotalP();
-        }
-
-        function applyDefaultDist() {
-            const inc = parseClean(document.getElementById('conf-income').value);
-            const set = (k, p) => {
-                document.getElementById(`conf-p${k}`).value = p;
-                document.getElementById(`conf-m${k}`).value = inc > 0 ? formatCOP((inc * (p/100)).toFixed(0)) : 0;
-            };
-            set('Needs', 50); set('Wants', 30); set('Savings', 20);
-            updateTotalP();
-        }
-
-        function autoFill(targetP) {
-            const keys = ['pNeeds', 'pWants', 'pSavings'];
-            let sumOthers = 0;
-            keys.forEach(k => {
-                if (k !== targetP) {
-                    const inputId = `conf-${k}`;
-                    const val = parseFloat(document.getElementById(inputId).value) || 0;
-                    sumOthers += val;
-                }
-            });
-            const rem = 100 - sumOthers;
-            if (rem >= 0) {
-                document.getElementById(`conf-${targetP}`).value = parseFloat(rem.toFixed(2));
-                updateFromPercent(targetP.substring(1));
-            } else {
-                alert(`La suma de los otros (${sumOthers}%) ya supera el 100%`);
-            }
-        }
-
-        function updateTotalP() {
-             const sum = ['pNeeds', 'pWants', 'pSavings'].reduce((acc, k) => acc + (parseFloat(document.getElementById(`conf-${k}`).value)||0), 0);
-             const lbl = document.getElementById('dist-total-lbl');
-             lbl.innerText = `Distribución (${sum.toFixed(1)}%)`;
-             lbl.className = Math.abs(sum - 100) < 0.1 ? "text-emerald-500 font-bold flex justify-between border-b pb-1" : "text-rose-500 font-bold flex justify-between border-b pb-1";
-        }
-
-        function changeMonth(offset) { currentDate.setMonth(currentDate.getMonth() + offset); render(); }
-        function toggleTheme() { state.isDark = !state.isDark; saveState(); if(state.isDark) document.documentElement.classList.add('dark'); else document.documentElement.classList.remove('dark'); document.getElementById('btn-theme').innerText = state.isDark ? '🌙' : '☀️'; }
-        
-        function openConfig() {
-            document.getElementById('modal-config').classList.remove('hidden');
-            const budget = getMonthlyBudget(currentDate);
-            
-            const monthName = document.getElementById('current-month-display').innerText;
-            document.getElementById('config-month-label').innerText = `(${monthName})`;
-
-            document.getElementById('conf-income').value = formatCOP(budget.income);
-            // Cargar tasa de impuesto
-            document.getElementById('conf-tax-rate').value = state.taxRate || 4;
-
-            ['Needs', 'Wants', 'Savings'].forEach(k => {
-                const pKey = 'p' + k;
-                const mKey = 'm' + k;
-                document.getElementById(`conf-p${k}`).value = budget[pKey] || 0;
-                document.getElementById(`conf-m${k}`).value = formatCOP(budget[mKey] || 0);
-            });
-            updateTotalP();
-        }
-        function closeConfig() { document.getElementById('modal-config').classList.add('hidden'); }
-        
-        function saveConfig() {
-            const inc = parseClean(document.getElementById('conf-income').value);
-            if(inc <= 0 && document.getElementById('conf-income').value !== "" && document.getElementById('conf-income').value !== "0") return alert("Ingreso inválido");
-            
-            const key = getMonthKey(currentDate);
-            const newBudget = {
-                income: inc,
-                mNeeds: parseClean(document.getElementById('conf-mNeeds').value),
-                mWants: parseClean(document.getElementById('conf-mWants').value),
-                mSavings: parseClean(document.getElementById('conf-mSavings').value),
-                pNeeds: parseFloat(document.getElementById('conf-pNeeds').value) || 0,
-                pWants: parseFloat(document.getElementById('conf-pWants').value) || 0,
-                pSavings: parseFloat(document.getElementById('conf-pSavings').value) || 0
-            };
-            
-            if(!state.monthlyBudgets) state.monthlyBudgets = {};
-            state.monthlyBudgets[key] = newBudget;
-            
-            // Guardar Tasa Impuesto
-            state.taxRate = parseFloat(document.getElementById('conf-tax-rate').value) || 0;
-            updateTaxLabel(); // Actualizar UI principal
-
-            saveState(); 
-            closeConfig();
-        }
-        
-        function updateTaxLabel() {
-             const label = document.getElementById('tax-label');
-             if(label) label.innerText = `${state.taxRate || 4}x1000`;
-        }
-
-        // --- BORRAR SOLO MOVIMIENTOS DEL MES ---
-        function clearMonthTransactions() {
-            const currentKey = getMonthKey(currentDate);
-            const monthName = document.getElementById('current-month-display').innerText;
-
-            if(confirm(`¿Estás seguro de limpiar la LISTA DE GASTOS de ${monthName}? El ingreso base se mantendrá.`)) {
-                state.transactions = state.transactions.filter(t => {
-                    const d = new Date(t.date);
-                    return getMonthKey(d) !== currentKey;
-                });
-                saveState();
-                render();
-            }
-        }
-
-        // --- BORRAR MES COMPLETO (Config + Movimientos) ---
-        function resetMonth() {
-            const currentKey = getMonthKey(currentDate);
-            const monthName = document.getElementById('current-month-display').innerText;
-            
-            if(confirm(`¿Borrar TODO (Ingreso + Gastos) de ${monthName}?`)) {
-                state.transactions = state.transactions.filter(t => {
-                    const d = new Date(t.date);
-                    return getMonthKey(d) !== currentKey;
-                });
-
-                if(state.monthlyBudgets && state.monthlyBudgets[currentKey]) {
-                    delete state.monthlyBudgets[currentKey];
-                }
-
-                saveState();
-                closeConfig();
-                render();
-                // Si queda en 0, abrir config para rellenar
-                const budget = getMonthlyBudget(currentDate);
-                if (budget.income === 0) openConfig(); 
-            }
-        }
-
-        function addTransaction() {
-            const name = document.getElementById('trans-name').value;
-            let amt = parseClean(document.getElementById('trans-amount').value);
-            const cat = document.getElementById('trans-cat').value;
-            const hasTax = document.getElementById('trans-tax').checked;
-
-            if(!name || amt <= 0) return;
-            if(!state.concepts.includes(name)) state.concepts.push(name);
-            
-            let taxValue = 0;
-            // Usar la tasa configurada (state.taxRate)
-            const rate = (state.taxRate !== undefined ? state.taxRate : 4) / 1000;
-
-            if (cat !== 'extra' && hasTax) {
-                taxValue = Math.round(amt * rate);
-                amt += taxValue;
-            }
-
-            let transDate = new Date();
-            if (transDate.getMonth() !== currentDate.getMonth() || transDate.getFullYear() !== currentDate.getFullYear()) {
-                transDate = new Date(currentDate); 
-            }
-
-            state.transactions.unshift({ 
-                id: Date.now(), 
-                date: transDate.toISOString(), 
-                name, 
-                amount: amt, 
-                category: cat,
-                tax: taxValue 
-            });
-
-            document.getElementById('trans-name').value = '';
-            document.getElementById('trans-amount').value = '';
-            document.getElementById('trans-tax').checked = false;
-            saveState();
-        }
-
-        function deleteTrans(id) { if(confirm("¿Eliminar?")) { state.transactions = state.transactions.filter(t => t.id !== id); saveState(); } }
-        function toggleConcepts() { document.getElementById('modal-concepts').classList.remove('hidden'); }
-        function closeConcepts() { document.getElementById('modal-concepts').classList.add('hidden'); }
-        function addConcept() { const v = document.getElementById('new-concept-input').value; if(v){ state.concepts.push(v); saveState(); document.getElementById('new-concept-input').value=''; render(); } }
-        function removeConcept(i) { state.concepts.splice(i, 1); saveState(); }
-
-        function generatePDF() {
-            if(!window.jspdf) return alert("PDF cargando...");
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            const budget = getMonthlyBudget(currentDate);
-            
-            doc.setFontSize(16); doc.text("Extracto Financiero", 14, 20);
-            doc.setFontSize(10); doc.text(`Juan Miguel Rios Redondo - ${new Date().toLocaleDateString()}`, 14, 26);
-            
-            const rows = state.transactions.filter(t => { const d = new Date(t.date); return d.getMonth() === currentDate.getMonth() && d.getFullYear() === currentDate.getFullYear(); }).map(t => [new Date(t.date).toLocaleDateString(), t.name + (t.tax ? ` (+${state.taxRate||4}x1000)` : ""), t.category, `$ ${formatCOP(t.amount)}`]);
-            doc.autoTable({ startY: 35, head: [['Fecha', 'Concepto', 'Tipo', 'Monto']], body: rows });
-            const finalY = doc.lastAutoTable.finalY + 10;
-            
-            let spent = 0; let extra = 0; let totalTax = 0;
-            state.transactions.filter(t => { const d = new Date(t.date); return d.getMonth() === currentDate.getMonth() && d.getFullYear() === currentDate.getFullYear(); }).forEach(t => { 
-                if(t.category === 'extra') extra += t.amount; 
-                else spent += t.amount;
-                if(t.tax) totalTax += t.tax;
-            });
-            const balance = (budget.income + extra) - spent;
-
-            doc.text(`Resumen Mensual:`, 14, finalY + 5);
-            doc.text(`Base: $ ${formatCOP(budget.income)}`, 14, finalY + 12);
-            doc.text(`Extra: + $ ${formatCOP(extra)}`, 14, finalY + 18);
-            doc.text(`Gastado: - $ ${formatCOP(spent)}`, 14, finalY + 24);
-            if (totalTax > 0) doc.text(`(Incluye ${state.taxRate||4}x1000: $ ${formatCOP(totalTax)})`, 14, finalY + 30);
-            
-            doc.setFont(undefined, 'bold');
-            doc.text(`Disponible Final: $ ${formatCOP(balance)}`, 14, finalY + 40);
-
-            doc.save('finanzas.pdf');
-        }
-
-        function exportData() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-            const anchor = document.createElement('a'); anchor.href = dataStr; anchor.download = "backup.json"; anchor.click();
-        }
-
-        function importData(input) {
-            const file = input.files[0]; if(!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => { try { state = JSON.parse(e.target.result); saveState(); alert("Importado"); closeConfig(); } catch { alert("Error"); } };
-            reader.readAsText(file);
-        }
-
-        function resetAll() { if(confirm("¿Borrar todo?")) { localStorage.removeItem(DB_KEY); location.reload(); } }
-        
-        function getIcon(name, cat) {
-            // Smart Match
-            const lowerName = (name || '').toLowerCase();
-            const map = { 'netflix': '🎬', 'spotify': '🎵', 'mercado': '🛒', 'comida': '🍔', 'uber': '🚕', 'transporte': '🚌', 'gasolina': '⛽', 'cine': '🍿', 'arriendo': '🏠', 'luz': '💡', 'agua': '💧', 'internet': '🌐', 'celular': '📱', 'gym': '💪', 'salud': '💊', 'regalo': '🎁', 'viaje': '✈️', 'ropa': '👕', 'cafe': '☕', 'cerveza': '🍺', 'ahorro': '🐷', 'banco': '🏦', 'nomina': '💰', 'sueldo': '💰', 'ara': '🛒', 'isimo': '🛒', 'olimpica': '🛒', 'exito': '🛒', 'd1': '🛒' };
-            for (const key in map) if (lowerName.includes(key)) return map[key];
-            
-            // Category Fallback
-            return CATEGORY_ICONS[cat] || '❓';
-        }
-    </script>
 </body>
 </html>

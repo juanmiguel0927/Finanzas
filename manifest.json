@@ -1,0 +1,24 @@
+{
+  "name": "Finanzas - Juan Miguel Rios Redondo",
+  "short_name": "Finanzas",
+  "description": "Control financiero personal 50/30/20 con soporte offline y online.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./ICO.gif",
+      "sizes": "192x192",
+      "type": "image/gif",
+      "purpose": "any"
+    },
+    {
+      "src": "./ICO.gif",
+      "sizes": "512x512",
+      "type": "image/gif",
+      "purpose": "any"
+    }
+  ]
+}
