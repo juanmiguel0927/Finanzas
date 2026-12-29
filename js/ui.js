@@ -10,7 +10,7 @@
         WEEKDAYS_SHORT,
         ANT_EXPENSE_THRESHOLD
     } = Finanzas.CONSTANTS;
-    const { formatCOP, escapeHTML, getIcon, toDateInputValue, getDayGroupLabel } = Finanzas.utils;
+    const { formatCOP, getCurrencySymbol, escapeHTML, getIcon, toDateInputValue, getDayGroupLabel } = Finanzas.utils;
     const {
         getPreviousMonthDate,
         hasPreviousMonthBudget,
@@ -741,20 +741,21 @@
         const summary = getMonthSummary(state, currentDate);
         const { budget, isVariableIncome, transactions, spent, totalSpent, totalExtra, totalTax, balance } = summary;
         const taxRate = state.taxRate ?? 4;
+        const sym = getCurrencySymbol();
 
-        document.getElementById('balance-main').innerText = `$ ${formatCOP(balance)}`;
+        document.getElementById('balance-main').innerText = `${balance < 0 ? '-' : ''}${sym} ${formatCOP(Math.abs(balance))}`;
         document.getElementById('income-base').innerText = isVariableIncome
             ? `${summary.incomeCount} entrada(s)`
-            : `$ ${formatCOP(budget.income)}`;
+            : `${sym} ${formatCOP(budget.income)}`;
         const baseLabel = document.getElementById('income-base-label');
         if (baseLabel) baseLabel.innerText = isVariableIncome ? 'Variable' : 'Base fija';
         const extraLabel = document.getElementById('income-extra-label');
         if (extraLabel) extraLabel.innerText = isVariableIncome ? 'Ingresos' : 'Extra';
 
-        document.getElementById('income-extra').innerText = `+ $ ${formatCOP(totalExtra)}`;
-        document.getElementById('total-spent').innerText = `- $ ${formatCOP(totalSpent)}`;
+        document.getElementById('income-extra').innerText = `+ ${sym} ${formatCOP(totalExtra)}`;
+        document.getElementById('total-spent').innerText = `- ${sym} ${formatCOP(totalSpent)}`;
         document.getElementById('tax-total-display').innerText =
-            totalTax > 0 ? `Impuestos (${taxRate}x1000): $ ${formatCOP(totalTax)}` : '';
+            totalTax > 0 ? `Impuestos (${taxRate}x1000): ${sym} ${formatCOP(totalTax)}` : '';
 
         // Balance Neto Real (Disponible + Me deben - Debo)
         const debts = state.debts || [];
@@ -767,21 +768,21 @@
         const nwOwed = document.getElementById('nw-owed');
         const nwOwe = document.getElementById('nw-owe');
         if (nwMain && nwCash && nwOwed && nwOwe) {
-            nwMain.innerText = `${netWorth < 0 ? '-' : ''}$ ${formatCOP(Math.abs(netWorth))}`;
+            nwMain.innerText = `${netWorth < 0 ? '-' : ''}${sym} ${formatCOP(Math.abs(netWorth))}`;
             nwMain.className = `font-mono text-lg font-extrabold ${netWorth < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
-            nwCash.innerText = `${balance < 0 ? '-' : ''}$ ${formatCOP(Math.abs(balance))}`;
-            nwOwed.innerText = `+ $ ${formatCOP(totalOwed)}`;
-            nwOwe.innerText = `- $ ${formatCOP(totalOwe)}`;
+            nwCash.innerText = `${balance < 0 ? '-' : ''}${sym} ${formatCOP(Math.abs(balance))}`;
+            nwOwed.innerText = `+ ${sym} ${formatCOP(totalOwed)}`;
+            nwOwe.innerText = `- ${sym} ${formatCOP(totalOwe)}`;
         }
 
         // Presupuesto diario disponible ("Hoy puedes gastar")
         const dailyAllowanceEl = document.getElementById('daily-allowance-val');
         const dailyMetaEl = document.getElementById('daily-allowance-meta');
         if (dailyAllowanceEl && dailyMetaEl) {
-            dailyAllowanceEl.innerText = `$ ${formatCOP(summary.dailyAllowance)}`;
-            const todayIncomeText = summary.todayIncome > 0 ? ` · Hoy entró: +$${formatCOP(summary.todayIncome)}` : '';
+            dailyAllowanceEl.innerText = `${sym} ${formatCOP(summary.dailyAllowance)}`;
+            const todayIncomeText = summary.todayIncome > 0 ? ` · Hoy entró: +${sym}${formatCOP(summary.todayIncome)}` : '';
             dailyMetaEl.innerText = summary.isCurrentMonth
-                ? `Hoy gastado: $${formatCOP(summary.todaySpent)}${todayIncomeText} · ${summary.remainingDays}d rest.`
+                ? `Hoy gastado: ${sym}${formatCOP(summary.todaySpent)}${todayIncomeText} · ${summary.remainingDays}d rest.`
                 : `Promedio diario del mes (${summary.daysInMonth} días)`;
         }
 

@@ -501,18 +501,31 @@
                         </button>
                     </div>
 
-                    <!-- Configuración Moneda y Tasas -->
-                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2">
-                        <label for="conf-currency" class="block text-[10px] font-bold text-gray-500 uppercase">💱 Moneda Principal y Conversión</label>
-                        <div class="grid grid-cols-3 gap-2">
-                            <select id="conf-currency" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-bold outline-none dark:text-white">
-                                <option value="COP">COP ($)</option>
-                                <option value="USD">USD (US$)</option>
-                                <option value="EUR">EUR (€)</option>
-                            </select>
-                            <input id="conf-usd-rate" type="number" placeholder="USD→COP" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white" title="Tasa 1 USD en COP">
-                            <input id="conf-eur-rate" type="number" placeholder="EUR→COP" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white" title="Tasa 1 EUR en COP">
+                    <!-- Configuración Moneda y Tasas en Vivo -->
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2.5">
+                        <div class="flex justify-between items-center gap-2">
+                            <label for="conf-currency" class="text-[10px] font-bold text-gray-500 uppercase">💱 Moneda Principal y Tasa Hoy</label>
+                            <button type="button" id="btn-refresh-rates" class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">🔄 Actualizar tasa</button>
                         </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <span class="block text-[9px] font-bold text-gray-400 mb-0.5">Moneda</span>
+                                <select id="conf-currency" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-bold outline-none dark:text-white">
+                                    <option value="COP">COP ($)</option>
+                                    <option value="USD">USD (US$)</option>
+                                    <option value="EUR">EUR (€)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <span class="block text-[9px] font-bold text-gray-400 mb-0.5">1 USD en COP</span>
+                                <input id="conf-usd-rate" type="number" placeholder="4200" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                            </div>
+                            <div>
+                                <span class="block text-[9px] font-bold text-gray-400 mb-0.5">1 EUR en COP</span>
+                                <input id="conf-eur-rate" type="number" placeholder="4550" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-600 rounded px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                            </div>
+                        </div>
+                        <p id="conf-rates-status" class="text-[10px] text-gray-400 leading-snug">Cargando tasas actuales...</p>
                     </div>
 
                     <!-- Configuración Impuesto -->
@@ -889,8 +902,15 @@
                     <input id="debt-name" type="text" placeholder="Persona o entidad" class="col-span-2 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs outline-none dark:text-white">
                     <input id="debt-total" type="text" inputmode="numeric" placeholder="Monto $" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs font-mono outline-none dark:text-white">
                     <input id="debt-interest" type="number" step="0.1" placeholder="% Int." class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs font-mono outline-none dark:text-white">
-                    <input id="debt-due" type="date" aria-label="Fecha límite" class="col-span-1 sm:col-span-2 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white">
-                    <button type="button" id="btn-add-debt" class="col-span-1 sm:col-span-2 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Agregar</button>
+                    <div>
+                        <label for="debt-start" class="block text-[9px] font-bold text-gray-400 uppercase mb-0.5">Fecha inicio</label>
+                        <input id="debt-start" type="date" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-2 py-1.5 text-xs outline-none dark:text-white">
+                    </div>
+                    <div>
+                        <label for="debt-due" class="block text-[9px] font-bold text-gray-400 uppercase mb-0.5">Fecha límite</label>
+                        <input id="debt-due" type="date" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-2 py-1.5 text-xs outline-none dark:text-white">
+                    </div>
+                    <button type="button" id="btn-add-debt" class="col-span-2 self-end py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Agregar</button>
                 </div>
 
                 <div id="debts-list-ui" class="flex-1 overflow-y-auto custom-scrollbar space-y-2.5 pr-1"></div>
@@ -906,6 +926,10 @@
                 </div>
                 <p id="debt-pay-sub" class="text-xs text-gray-400"></p>
                 <input id="debt-pay-amount" type="text" inputmode="numeric" placeholder="$ 0" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2.5 text-sm font-mono outline-none dark:text-white">
+                <div>
+                    <label for="debt-pay-date" class="block text-[10px] font-bold text-gray-400 uppercase mb-0.5">Fecha del abono</label>
+                    <input id="debt-pay-date" type="date" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white">
+                </div>
                 <select id="debt-pay-method" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white"></select>
                 <label class="flex items-center gap-2 text-xs text-gray-600 dark:text-slate-300 cursor-pointer">
                     <input id="debt-pay-create-tx" type="checkbox" checked class="rounded">

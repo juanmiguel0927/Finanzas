@@ -1,7 +1,7 @@
 (() => {
     const Finanzas = (window.Finanzas = window.Finanzas || {});
     const { MONTH_NAMES, PAYMENT_METHODS } = Finanzas.CONSTANTS;
-    const { formatCOP, parseClean, formatInput, escapeHTML } = Finanzas.utils;
+    const { formatCOP, parseClean, formatInput, escapeHTML, toDateInputValue } = Finanzas.utils;
     const { getMonthSummary } = Finanzas.storage;
     const { showToast, showConfirm } = Finanzas.ui;
 
@@ -183,6 +183,39 @@
                     dueBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cls}">${days < 0 ? `Vencida ${Math.abs(days)}d` : days === 0 ? 'Vence hoy' : `En ${days}d`}</span>`;
                 }
 
+                const payments = Array.isArray(d.payments) ? d.payments : [];
+                const formatShortDate = (iso) => {
+                    if (!iso) return '';
+                    const parts = iso.slice(0, 10).split('-');
+                    return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+                };
+
+                const datesLine = [
+                    d.startDate ? `Inicio: ${formatShortDate(d.startDate)}` : '',
+                    d.dueDate ? `Límite: ${formatShortDate(d.dueDate)}` : '',
+                    isPaid && d.completedDate
+                        ? `✅ Finalizada: ${formatShortDate(d.completedDate)}`
+                        : (d.lastPaymentDate ? `Últ. abono: ${formatShortDate(d.lastPaymentDate)}` : '')
+                ].filter(Boolean).join(' · ');
+
+                const paymentsHtml = payments.length > 0
+                    ? `
+                        <details class="pt-1.5 border-t border-gray-200/70 dark:border-slate-700/70">
+                            <summary class="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 cursor-pointer select-none">
+                                📜 Historial de abonos (${payments.length})
+                            </summary>
+                            <div class="mt-1.5 space-y-1 max-h-32 overflow-y-auto custom-scrollbar">
+                                ${payments.map(p => `
+                                    <div class="flex justify-between items-center text-[10px] bg-white dark:bg-slate-900/70 px-2 py-1 rounded-lg">
+                                        <span class="text-gray-500 dark:text-slate-400">${formatShortDate(p.date)} · ${escapeHTML(p.method || 'Efectivo')}</span>
+                                        <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">+ $ ${formatCOP(p.amount)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </details>
+                    `
+                    : '';
+
                 return `
                     <div class="bg-gray-50 dark:bg-slate-800/60 rounded-xl p-3.5 border border-gray-200 dark:border-slate-700/70 space-y-2">
                         <div class="flex justify-between items-start gap-2">
@@ -193,6 +226,7 @@
                                     ${d.interestRate ? `<span>· ${d.interestRate}% int.</span>` : ''}
                                     ${dueBadge}
                                 </div>
+                                ${datesLine ? `<p class="text-[10px] text-gray-500 dark:text-slate-400 mt-1">${datesLine}</p>` : ''}
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
                                 ${!isPaid ? `<button type="button" data-pay-debt="${d.id}" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold">+ Abono</button>` : ''}
@@ -206,6 +240,7 @@
                             <span class="text-gray-500 dark:text-slate-400">Pagado: $ ${formatCOP(d.paid)} (${pct}%)</span>
                             <span class="font-bold ${isPaid ? 'text-emerald-500' : 'text-gray-800 dark:text-white'}">Resta: $ ${formatCOP(rem)}</span>
                         </div>
+                        ${paymentsHtml}
                     </div>
                 `;
             })
@@ -217,6 +252,7 @@
         const name = document.getElementById('debt-name').value.trim();
         const total = parseClean(document.getElementById('debt-total').value);
         const interestRate = parseFloat(document.getElementById('debt-interest').value) || 0;
+        const startDate = document.getElementById('debt-start').value || toDateInputValue(new Date());
         const dueDate = document.getElementById('debt-due').value;
 
         if (!name || total <= 0) {
@@ -232,12 +268,17 @@
             total,
             paid: 0,
             interestRate: Math.max(0, interestRate),
-            dueDate
+            startDate,
+            dueDate,
+            lastPaymentDate: '',
+            completedDate: '',
+            payments: []
         });
 
         document.getElementById('debt-name').value = '';
         document.getElementById('debt-total').value = '';
         document.getElementById('debt-interest').value = '';
+        document.getElementById('debt-start').value = toDateInputValue(new Date());
         document.getElementById('debt-due').value = '';
 
         onStateChanged();
@@ -253,6 +294,7 @@
         document.getElementById('debt-pay-title').innerText = `Abono a: ${debt.name}`;
         document.getElementById('debt-pay-sub').innerText = `Saldo pendiente: $ ${formatCOP(rem)}`;
         document.getElementById('debt-pay-amount').value = formatCOP(rem);
+        document.getElementById('debt-pay-date').value = toDateInputValue(new Date());
         document.getElementById('modal-debt-pay').classList.remove('hidden');
     }
 
@@ -263,6 +305,7 @@
 
         const amount = parseClean(document.getElementById('debt-pay-amount').value);
         const paymentMethod = document.getElementById('debt-pay-method').value || 'Efectivo';
+        const payDateStr = document.getElementById('debt-pay-date').value || toDateInputValue(new Date());
         const createTx = document.getElementById('debt-pay-create-tx').checked;
 
         if (amount <= 0) {
@@ -271,19 +314,32 @@
         }
 
         debt.paid = Math.min(debt.total, debt.paid + amount);
+        debt.lastPaymentDate = payDateStr;
+        if (!Array.isArray(debt.payments)) debt.payments = [];
+        debt.payments.unshift({
+            id: Date.now(),
+            date: payDateStr,
+            amount,
+            method: paymentMethod
+        });
+        if (debt.paid >= debt.total) {
+            debt.completedDate = payDateStr;
+        }
 
         if (createTx) {
             const isOwe = debt.type === 'owe';
+            const parts = payDateStr.split('-').map(Number);
+            const txDate = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2], 12, 0, 0) : new Date();
             state.transactions.unshift({
                 id: Date.now(),
-                date: new Date().toISOString(),
+                date: txDate.toISOString(),
                 name: `${isOwe ? 'Abono deuda' : 'Cobro préstamo'}: ${debt.name}`,
                 baseAmount: amount,
                 amount,
                 category: isOwe ? 'needs' : 'extra',
                 subcategory: isOwe ? 'Deudas' : 'Ingreso / Ventas',
                 paymentMethod,
-                note: `Saldo restante: $ ${formatCOP(Math.max(0, debt.total - debt.paid))}`,
+                note: debt.paid >= debt.total ? 'Deuda finalizada' : `Saldo restante: $ ${formatCOP(Math.max(0, debt.total - debt.paid))}`,
                 receipt: '',
                 tax: 0,
                 taxRate: 0
@@ -294,7 +350,7 @@
         activeDebtPayId = null;
         onStateChanged();
         renderDebts();
-        showToast('Abono registrado correctamente.', { type: 'success' });
+        showToast(debt.paid >= debt.total ? '🎉 ¡Deuda finalizada y registrada!' : 'Abono registrado en el historial.', { type: 'success' });
     }
 
     // =========================================
@@ -739,6 +795,8 @@
     }
 
     function openDebtsModal() {
+        const startEl = document.getElementById('debt-start');
+        if (startEl && !startEl.value) startEl.value = toDateInputValue(new Date());
         renderDebts();
         document.getElementById('modal-debts').classList.remove('hidden');
     }

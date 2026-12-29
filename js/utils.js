@@ -14,9 +14,12 @@
         return activeCurrency;
     }
 
+    function getCurrencySymbol() {
+        return activeCurrency.symbol || '$';
+    }
+
     function formatCOP(num) {
-        const prefix = activeCurrency.code === 'COP' ? '' : `${activeCurrency.symbol} `;
-        return `${prefix}${numFormatter.format(Math.round(Number(num) || 0))}`;
+        return numFormatter.format(Math.round(Number(num) || 0));
     }
 
     function parseClean(str) {
@@ -115,6 +118,7 @@
     Finanzas.utils = {
         setActiveCurrency,
         getActiveCurrency,
+        getCurrencySymbol,
         formatCOP,
         parseClean,
         formatInput,

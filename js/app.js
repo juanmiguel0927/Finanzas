@@ -412,6 +412,7 @@
         });
 
         refreshDriveUI();
+        if (Finanzas.extras) Finanzas.extras.updateCurrencyRateStatusUI(state);
         updateTotalP();
     }
 
@@ -419,7 +420,7 @@
         document.getElementById('modal-config').classList.add('hidden');
     }
 
-    function saveConfig() {
+    async function saveConfig() {
         const isFixed = configIncomeMode === 'fixed';
         const incRaw = document.getElementById('conf-income').value;
         const inc = isFixed ? parseClean(incRaw) : 0;
@@ -445,11 +446,27 @@
 
         const rawTax = parseFloat(document.getElementById('conf-tax-rate').value);
         state.taxRate = Number.isNaN(rawTax) ? 0 : Math.max(0, rawTax);
+
+        const oldCode = (state.currency && state.currency.code) || 'COP';
+        const newCode = document.getElementById('conf-currency').value || 'COP';
         state.currency = {
-            code: document.getElementById('conf-currency').value || 'COP',
+            ...(state.currency || {}),
+            code: newCode,
             usdRate: parseFloat(document.getElementById('conf-usd-rate').value) || 4200,
             eurRate: parseFloat(document.getElementById('conf-eur-rate').value) || 4550
         };
+
+        if (oldCode !== newCode && Finanzas.extras) {
+            const wantConvert = await showConfirm({
+                title: `Convertir montos a ${newCode}`,
+                message: `Cambiaste la moneda de ${oldCode} a ${newCode}. ¿Deseas convertir automáticamente todos tus saldos, movimientos y deudas a la tasa actual?`,
+                confirmText: `Sí, convertir a ${newCode}`
+            });
+            if (wantConvert) {
+                Finanzas.extras.convertEntireStateCurrency(state, oldCode, newCode);
+            }
+        }
+
         setActiveCurrency(state.currency.code);
         document.getElementById('trans-currency').value = state.currency.code;
         updateTaxLabel(state.taxRate);
@@ -1147,6 +1164,11 @@
         document.getElementById('btn-close-config').addEventListener('click', closeConfig);
         document.getElementById('btn-mode-variable').addEventListener('click', () => setConfigIncomeMode('variable'));
         document.getElementById('btn-mode-fixed').addEventListener('click', () => setConfigIncomeMode('fixed'));
+        document.getElementById('btn-refresh-rates').addEventListener('click', async () => {
+            if (!Finanzas.extras) return;
+            const ok = await Finanzas.extras.fetchLiveExchangeRates(state, false);
+            if (ok) saveData(state, true);
+        });
         document.getElementById('conf-income').addEventListener('input', (e) => handleConfigIncome(e.target));
         document.getElementById('conf-tax-rate').addEventListener('input', (e) => {
             if (parseFloat(e.target.value) < 0) e.target.value = 0;
@@ -1318,6 +1340,13 @@
                 getCurrentDate: () => currentDate,
                 onStateChanged: saveAndRender
             });
+            // Actualizar tasas de cambio automáticamente si han pasado > 12 horas
+            const lastRateMs = state.currency.ratesDate ? new Date(state.currency.ratesDate).getTime() : 0;
+            if (navigator.onLine && Date.now() - lastRateMs > 12 * 3600 * 1000) {
+                Finanzas.extras.fetchLiveExchangeRates(state, true).then((ok) => {
+                    if (ok) saveData(state, true);
+                });
+            }
         }
         render();
 

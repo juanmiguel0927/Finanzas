@@ -284,25 +284,120 @@
     }
 
     // =========================================
-    // 4. CONVERSIÓN MULTI-MONEDA
+    // 4. CONVERSIÓN Y TASAS AUTOMÁTICAS EN VIVO
     // =========================================
-    function convertToMainCurrency(amount, inputCode, state) {
-        const cur = state.currency || { code: 'COP', usdRate: 4200, eurRate: 4550 };
-        const mainCode = cur.code || 'COP';
-        if (!inputCode || inputCode === mainCode) return amount;
+    function convertAmountBetween(amount, fromCode, toCode, currencyCfg) {
+        const cur = currencyCfg || { code: 'COP', usdRate: 4200, eurRate: 4550 };
+        if (!fromCode || !toCode || fromCode === toCode) return Math.round(Number(amount) || 0);
 
         const usdRate = Number(cur.usdRate) || 4200;
         const eurRate = Number(cur.eurRate) || 4550;
 
-        // Convertir primero a COP como puente y luego a moneda principal
-        let inCOP = amount;
-        if (inputCode === 'USD') inCOP = amount * usdRate;
-        else if (inputCode === 'EUR') inCOP = amount * eurRate;
+        let inCOP = Number(amount) || 0;
+        if (fromCode === 'USD') inCOP = inCOP * usdRate;
+        else if (fromCode === 'EUR') inCOP = inCOP * eurRate;
 
-        if (mainCode === 'COP') return Math.round(inCOP);
-        if (mainCode === 'USD') return Math.round(inCOP / usdRate);
-        if (mainCode === 'EUR') return Math.round(inCOP / eurRate);
+        if (toCode === 'COP') return Math.round(inCOP);
+        if (toCode === 'USD') return Math.round((inCOP / usdRate) * 100) / 100;
+        if (toCode === 'EUR') return Math.round((inCOP / eurRate) * 100) / 100;
         return Math.round(inCOP);
+    }
+
+    function convertToMainCurrency(amount, inputCode, state) {
+        const cur = state.currency || { code: 'COP', usdRate: 4200, eurRate: 4550 };
+        return Math.round(convertAmountBetween(amount, inputCode, cur.code || 'COP', cur));
+    }
+
+    async function fetchLiveExchangeRates(state, silent = false) {
+        if (!navigator.onLine) {
+            if (!silent) showToast('Sin conexión: usando las últimas tasas guardadas.', { type: 'warning' });
+            return false;
+        }
+        try {
+            const res = await fetch('https://open.er-api.com/v6/latest/USD');
+            if (!res.ok) throw new Error('Error consultando tasa');
+            const data = await res.json();
+            if (!data || !data.rates || !data.rates.COP || !data.rates.EUR) {
+                throw new Error('Datos de tasa incompletos');
+            }
+            const usdInCop = Math.round(data.rates.COP);
+            const eurInCop = Math.round(data.rates.COP / data.rates.EUR);
+
+            if (!state.currency) state.currency = { code: 'COP', usdRate: usdInCop, eurRate: eurInCop };
+            state.currency.usdRate = usdInCop;
+            state.currency.eurRate = eurInCop;
+            state.currency.ratesDate = new Date().toISOString();
+
+            updateCurrencyRateStatusUI(state);
+            if (!silent) {
+                showToast(`Tasas actualizadas: 1 USD = $${formatCOP(usdInCop)} COP · 1 EUR = $${formatCOP(eurInCop)} COP`, { type: 'success', duration: 3200 });
+            }
+            return true;
+        } catch {
+            if (!silent) showToast('No se pudo obtener la tasa en línea. Puedes editarla manualmente.', { type: 'warning' });
+            return false;
+        }
+    }
+
+    function updateCurrencyRateStatusUI(state) {
+        const cur = (state && state.currency) || { code: 'COP', usdRate: 4200, eurRate: 4550 };
+        const usdEl = document.getElementById('conf-usd-rate');
+        const eurEl = document.getElementById('conf-eur-rate');
+        const statusEl = document.getElementById('conf-rates-status');
+
+        if (usdEl && document.activeElement !== usdEl) usdEl.value = cur.usdRate || 4200;
+        if (eurEl && document.activeElement !== eurEl) eurEl.value = cur.eurRate || 4550;
+        if (statusEl) {
+            const dateStr = cur.ratesDate
+                ? `Actualizado: ${new Date(cur.ratesDate).toLocaleDateString('es-CO')}`
+                : 'Tasa referencial (toca 🔄 para actualizar con internet)';
+            statusEl.innerText = `1 USD = ${formatCOP(cur.usdRate || 4200)} COP · 1 EUR = ${formatCOP(cur.eurRate || 4550)} COP · ${dateStr}`;
+        }
+    }
+
+    function convertEntireStateCurrency(state, oldCode, newCode) {
+        if (oldCode === newCode) return;
+        const conv = (v) => Math.round(convertAmountBetween(v, oldCode, newCode, state.currency));
+
+        if (state.monthlyBudgets) {
+            Object.keys(state.monthlyBudgets).forEach(k => {
+                const b = state.monthlyBudgets[k];
+                b.income = conv(b.income);
+                b.mNeeds = conv(b.mNeeds);
+                b.mWants = conv(b.mWants);
+                b.mSavings = conv(b.mSavings);
+            });
+        }
+        (state.transactions || []).forEach(t => {
+            t.amount = conv(t.amount);
+            if (t.baseAmount !== undefined) t.baseAmount = conv(t.baseAmount);
+            if (t.tax) t.tax = conv(t.tax);
+        });
+        (state.debts || []).forEach(d => {
+            d.total = conv(d.total);
+            d.paid = conv(d.paid);
+            (d.payments || []).forEach(p => { p.amount = conv(p.amount); });
+        });
+        (state.goals || []).forEach(g => {
+            g.target = conv(g.target);
+            g.saved = conv(g.saved);
+        });
+        (state.recurring || []).forEach(r => { r.amount = conv(r.amount); });
+        (state.quickExpenses || []).forEach(q => { q.amount = conv(q.amount); });
+        (state.transfers || []).forEach(tr => { tr.amount = conv(tr.amount); });
+        if (state.walletAdjustments) {
+            Object.keys(state.walletAdjustments).forEach(w => {
+                state.walletAdjustments[w] = conv(state.walletAdjustments[w]);
+            });
+        }
+        if (state.subLimits) {
+            Object.keys(state.subLimits).forEach(s => {
+                state.subLimits[s] = conv(state.subLimits[s]);
+            });
+        }
+        if (state.creditCard && state.creditCard.limit) {
+            state.creditCard.limit = conv(state.creditCard.limit);
+        }
     }
 
     // =========================================
@@ -374,6 +469,9 @@
         openCalendarModal,
         openSubLimitsModal,
         closeExtraModals,
-        convertToMainCurrency
+        convertToMainCurrency,
+        fetchLiveExchangeRates,
+        updateCurrencyRateStatusUI,
+        convertEntireStateCurrency
     };
 })();
