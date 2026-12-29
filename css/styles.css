@@ -8,6 +8,8 @@
 html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+    max-width: 100%;
 }
 
 body {
@@ -15,6 +17,32 @@ body {
     -webkit-tap-highlight-color: transparent;
     padding-left: var(--safe-left);
     padding-right: var(--safe-right);
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+.safe-bottom-nav {
+    padding-bottom: calc(0.5rem + var(--safe-bottom));
+}
+
+.safe-toast-container {
+    bottom: calc(4.75rem + var(--safe-bottom));
+}
+
+@media (min-width: 1024px) {
+    .safe-toast-container {
+        bottom: 1.5rem;
+    }
+}
+
+/* Pestañas móviles: en PC (<1024px se filtran por data-mobile-tab, en >=1024px todas visibles) */
+@media (max-width: 1023px) {
+    .mobile-tab-panel {
+        display: none !important;
+    }
+    .mobile-tab-panel.mobile-tab-active {
+        display: flex !important;
+    }
 }
 
 .font-mono {
@@ -26,11 +54,13 @@ body {
 }
 
 .safe-footer {
-    padding-bottom: calc(1.5rem + var(--safe-bottom));
+    padding-bottom: calc(5.25rem + var(--safe-bottom));
 }
 
-.safe-toast-container {
-    bottom: calc(1.25rem + var(--safe-bottom));
+@media (min-width: 1024px) {
+    .safe-footer {
+        padding-bottom: 1.75rem;
+    }
 }
 
 /* Scrollbars */

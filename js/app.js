@@ -982,8 +982,35 @@
         if (Finanzas.extras) Finanzas.extras.closeExtraModals();
     }
 
+    function setMobileTab(tabName) {
+        document.querySelectorAll('.mobile-tab-panel[data-mobile-tab]').forEach(panel => {
+            panel.classList.toggle('mobile-tab-active', panel.dataset.mobileTab === tabName);
+        });
+        document.querySelectorAll('#mobile-bottom-nav button[data-nav-tab]').forEach(btn => {
+            const isActive = btn.dataset.navTab === tabName;
+            btn.classList.toggle('text-indigo-600', isActive);
+            btn.classList.toggle('dark:text-indigo-400', isActive);
+            btn.classList.toggle('font-bold', isActive);
+            btn.classList.toggle('text-gray-400', !isActive);
+            btn.classList.toggle('dark:text-slate-500', !isActive);
+            btn.classList.toggle('font-semibold', !isActive);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     // --- EVENTOS ---
     function bindEvents() {
+        // Barra de pestañas inferior (móvil / tablet) y accesos rápidos
+        const bottomNav = document.getElementById('mobile-bottom-nav');
+        if (bottomNav) {
+            bottomNav.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-nav-tab]');
+                if (btn) setMobileTab(btn.dataset.navTab);
+            });
+        }
+        document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+            btn.addEventListener('click', () => setMobileTab(btn.dataset.gotoTab));
+        });
         document.getElementById('btn-theme').addEventListener('click', toggleTheme);
         document.getElementById('btn-drive').addEventListener('click', openDriveModal);
         document.getElementById('btn-help').addEventListener('click', () => openHelpModal('ideal'));

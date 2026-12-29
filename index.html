@@ -98,8 +98,8 @@
         </div>
     </div>
 
-    <!-- CONTENEDOR ADAPTATIVO (iPhone, Android, Tablet, PC) -->
-    <div id="app" class="w-full max-w-md sm:max-w-xl md:max-w-3xl lg:max-w-6xl mx-auto bg-white dark:bg-slate-950 sm:shadow-2xl relative sm:border-x border-gray-200 dark:border-slate-800 min-h-screen flex flex-col">
+    <!-- CONTENEDOR ADAPTATIVO (100% ancho en celular, centrado en tablet y dashboard amplio en PC) -->
+    <div id="app" class="w-full max-w-full sm:max-w-xl md:max-w-3xl lg:max-w-6xl mx-auto bg-white dark:bg-slate-950 sm:shadow-2xl relative sm:border-x border-gray-200 dark:border-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
         <!-- HEADER -->
         <header class="safe-header bg-white/90 dark:bg-slate-900/90 backdrop-blur sticky top-0 z-30 border-b border-gray-200 dark:border-slate-800 px-4 sm:px-6 pb-3 flex justify-between items-center gap-2">
@@ -131,21 +131,21 @@
         </header>
 
         <!-- MAIN -->
-        <main class="flex-1 px-4 sm:px-6 pt-5 pb-12 flex flex-col gap-5">
+        <main class="flex-1 px-3.5 sm:px-6 pt-4 pb-6 flex flex-col gap-4 min-w-0">
 
             <!-- Barra Superior: Selector de Mes + Banner Copiar Presupuesto -->
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                <div class="flex justify-between items-center bg-white dark:bg-slate-900 p-2 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 w-full md:w-80">
-                    <button type="button" id="btn-prev-month" class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold" aria-label="Mes anterior">&lt;</button>
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
+                <div class="flex justify-between items-center bg-white dark:bg-slate-900 p-1.5 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 w-full md:w-80">
+                    <button type="button" id="btn-prev-month" class="w-9 h-9 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold" aria-label="Mes anterior">&lt;</button>
                     <div class="flex flex-col items-center">
                         <span id="current-month-display" class="font-bold text-gray-800 dark:text-white capitalize text-sm sm:text-base">Cargando...</span>
-                        <button type="button" id="btn-today" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 mt-0.5 uppercase tracking-wide">Hoy</button>
+                        <button type="button" id="btn-today" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 uppercase tracking-wide">Hoy</button>
                     </div>
-                    <button type="button" id="btn-next-month" class="w-10 h-10 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold" aria-label="Mes siguiente">&gt;</button>
+                    <button type="button" id="btn-next-month" class="w-9 h-9 flex items-center justify-center hover:bg-gray-100 dark:hover:bg-slate-800 rounded-lg text-gray-500 font-bold" aria-label="Mes siguiente">&gt;</button>
                 </div>
 
                 <!-- Banner rápido copiar presupuesto del mes anterior -->
-                <div id="copy-budget-banner" class="hidden flex-1 flex items-center justify-between gap-3 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-4 py-2.5 rounded-xl">
+                <div id="copy-budget-banner" class="hidden flex-1 flex items-center justify-between gap-3 bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800/60 px-3.5 py-2 rounded-xl">
                     <span class="text-xs font-medium text-indigo-800 dark:text-indigo-200">Este mes no tiene presupuesto aún.</span>
                     <button type="button" id="btn-banner-copy-budget" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors">
                         📋 Copiar mes anterior
@@ -153,113 +153,137 @@
                 </div>
             </div>
 
-            <!-- Alertas de vencimiento (Deudas / Tarjeta) -->
+            <!-- Alertas de vencimiento (Deudas / Tarjeta / Topes) -->
             <div id="reminders-banner" class="hidden"></div>
 
-            <!-- Barra de Herramientas Avanzadas -->
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
-                <button type="button" id="btn-open-debts" class="relative flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
-                    <span>💳 Deudas</span>
-                    <span id="badge-debts-count" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold"></span>
-                </button>
-                <button type="button" id="btn-open-goals" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
-                    <span>🎯 Metas</span>
-                </button>
-                <button type="button" id="btn-open-wallets" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
-                    <span>💼 Cuentas</span>
-                </button>
-                <button type="button" id="btn-open-calendar" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
-                    <span>🗓️ Cal.</span>
-                </button>
-                <button type="button" id="btn-open-sublimits" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
-                    <span>🚨 Topes</span>
-                </button>
-                <button type="button" id="btn-open-annual" class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-purple-400 dark:hover:border-purple-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
-                    <span>📅 Año</span>
-                </button>
+            <!-- Barra de Herramientas Avanzadas (Tab "Más" en móvil, barra superior en PC) -->
+            <div data-mobile-tab="tools" class="mobile-tab-panel flex-col gap-3 lg:flex">
+                <p class="lg:hidden text-xs font-bold uppercase tracking-wider text-gray-400">Herramientas Financieras</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 lg:gap-2">
+                    <button type="button" id="btn-open-debts" class="relative flex flex-col lg:flex-row items-center justify-center gap-1.5 py-4 lg:py-2.5 px-3 rounded-2xl lg:rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                        <span class="text-2xl lg:text-sm">💳</span>
+                        <span>Deudas</span>
+                        <span id="badge-debts-count" class="hidden absolute top-2 right-2 lg:static px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold"></span>
+                    </button>
+                    <button type="button" id="btn-open-goals" class="flex flex-col lg:flex-row items-center justify-center gap-1.5 py-4 lg:py-2.5 px-3 rounded-2xl lg:rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                        <span class="text-2xl lg:text-sm">🎯</span>
+                        <span>Metas</span>
+                    </button>
+                    <button type="button" id="btn-open-wallets" class="flex flex-col lg:flex-row items-center justify-center gap-1.5 py-4 lg:py-2.5 px-3 rounded-2xl lg:rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                        <span class="text-2xl lg:text-sm">💼</span>
+                        <span>Cuentas</span>
+                    </button>
+                    <button type="button" id="btn-open-calendar" class="flex flex-col lg:flex-row items-center justify-center gap-1.5 py-4 lg:py-2.5 px-3 rounded-2xl lg:rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                        <span class="text-2xl lg:text-sm">🗓️</span>
+                        <span>Calendario</span>
+                    </button>
+                    <button type="button" id="btn-open-sublimits" class="flex flex-col lg:flex-row items-center justify-center gap-1.5 py-4 lg:py-2.5 px-3 rounded-2xl lg:rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                        <span class="text-2xl lg:text-sm">🚨</span>
+                        <span>Topes</span>
+                    </button>
+                    <button type="button" id="btn-open-annual" class="flex flex-col lg:flex-row items-center justify-center gap-1.5 py-4 lg:py-2.5 px-3 rounded-2xl lg:rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-purple-400 dark:hover:border-purple-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                        <span class="text-2xl lg:text-sm">📅</span>
+                        <span>Resumen Año</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- GRID RESPONSIVE PRINCIPAL (1 col en móvil/tablet, 12 cols en PC) -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <!-- GRID RESPONSIVE PRINCIPAL (Pestañas en móvil, 12 cols simultáneas en PC) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start min-w-0">
 
-                <!-- COLUMNA IZQUIERDA: Resumen, Presupuesto Diario, Tarjetas, Gráficos y Reportes -->
-                <section class="lg:col-span-5 flex flex-col gap-5">
-                    <!-- Balance Card + Presupuesto Diario -->
-                    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-6 text-white shadow-xl">
-                        <div class="mb-4 text-center">
-                            <p class="text-indigo-100 text-[10px] uppercase font-bold tracking-wider mb-1">Disponible Real (Mes)</p>
-                            <h2 id="balance-main" class="text-4xl sm:text-5xl font-mono font-bold tracking-tight break-words">$ 0</h2>
-                            <div id="month-comparison" class="hidden mt-3"></div>
-                        </div>
-
-                        <!-- Presupuesto Diario Disponible -->
-                        <div class="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between gap-2">
-                            <div>
-                                <p class="text-[10px] uppercase tracking-wider text-indigo-100 font-bold">Hoy puedes gastar</p>
-                                <p id="daily-allowance-meta" class="text-[10px] text-white/80">Hoy gastado: $ 0</p>
+                <!-- COLUMNA IZQUIERDA (PC): Inicio + Análisis -->
+                <section class="lg:col-span-5 flex flex-col gap-4 min-w-0">
+                    <!-- BLOQUE INICIO (Balance + Tarjetas Progreso) -->
+                    <div data-mobile-tab="home" class="mobile-tab-panel mobile-tab-active flex-col gap-4 min-w-0">
+                        <!-- Balance Card + Presupuesto Diario -->
+                        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-2xl p-5 text-white shadow-xl">
+                            <div class="mb-3.5 text-center">
+                                <p class="text-indigo-100 text-[10px] uppercase font-bold tracking-wider mb-1">Disponible Real (Mes)</p>
+                                <h2 id="balance-main" class="text-4xl sm:text-5xl font-mono font-bold tracking-tight break-words">$ 0</h2>
+                                <div id="month-comparison" class="hidden mt-2.5"></div>
                             </div>
-                            <span id="daily-allowance-val" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-200">$ 0</span>
-                        </div>
 
-                        <div class="grid grid-cols-3 gap-2 border-t border-white/20 pt-4 text-center">
-                            <div>
-                                <p id="income-base-label" class="text-[10px] opacity-75">Base</p>
-                                <p id="income-base" class="font-mono text-xs sm:text-sm font-semibold">$ 0</p>
+                            <!-- Presupuesto Diario Disponible -->
+                            <div class="bg-white/15 backdrop-blur-sm rounded-xl px-3.5 py-2.5 mb-3.5 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <p class="text-[10px] uppercase tracking-wider text-indigo-100 font-bold">Hoy puedes gastar</p>
+                                    <p id="daily-allowance-meta" class="text-[10px] text-white/80 truncate">Hoy gastado: $ 0</p>
+                                </div>
+                                <span id="daily-allowance-val" class="font-mono text-lg sm:text-xl font-extrabold text-emerald-200 shrink-0">$ 0</span>
                             </div>
-                            <div class="border-x border-white/20">
-                                <p id="income-extra-label" class="text-[10px] opacity-75">Ingresos</p>
-                                <p id="income-extra" class="font-mono text-xs sm:text-sm font-semibold text-emerald-300">+ $ 0</p>
-                            </div>
-                            <div>
-                                <p class="text-[10px] opacity-75">Gastado</p>
-                                <p id="total-spent" class="font-mono text-xs sm:text-sm font-semibold text-rose-300">- $ 0</p>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Tarjetas Progreso -->
-                    <div id="cards-container" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-3"></div>
-
-                    <!-- Gráfico Distribución + Resumen Semanal (Lun-Dom) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
-                        <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm flex flex-col items-center justify-center">
-                            <h4 class="text-xs font-bold text-gray-500 uppercase mb-4">Distribución de Gastos</h4>
-                            <div id="pie-chart" class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full shadow-inner transition-all duration-500" style="background: #e2e8f0;">
-                                <div class="absolute inset-0 m-auto w-20 h-20 sm:w-24 sm:h-24 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center shadow-lg">
-                                    <span class="text-xs font-bold text-gray-400">Gastos</span>
+                            <div class="grid grid-cols-3 gap-2 border-t border-white/20 pt-3.5 text-center">
+                                <div class="min-w-0">
+                                    <p id="income-base-label" class="text-[10px] opacity-75">Base</p>
+                                    <p id="income-base" class="font-mono text-xs sm:text-sm font-semibold truncate">$ 0</p>
+                                </div>
+                                <div class="border-x border-white/20 min-w-0">
+                                    <p id="income-extra-label" class="text-[10px] opacity-75">Ingresos</p>
+                                    <p id="income-extra" class="font-mono text-xs sm:text-sm font-semibold text-emerald-300 truncate">+ $ 0</p>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-[10px] opacity-75">Gastado</p>
+                                    <p id="total-spent" class="font-mono text-xs sm:text-sm font-semibold text-rose-300 truncate">- $ 0</p>
                                 </div>
                             </div>
-                            <div id="chart-legend" class="flex flex-wrap justify-center gap-4 mt-4 text-[11px] text-gray-500 dark:text-slate-400 font-medium"></div>
                         </div>
 
-                        <!-- Resumen semanal + Top 3 + Gastos Hormiga -->
-                        <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm space-y-4">
-                            <div>
-                                <h4 class="text-xs font-bold text-gray-500 uppercase mb-3">Gasto por Día (Lun–Dom)</h4>
-                                <div id="weekly-chart" class="flex items-end gap-1.5"></div>
-                            </div>
-                            <div id="insights-panel" class="pt-3 border-t border-gray-100 dark:border-slate-800"></div>
+                        <!-- Accesos rápidos en Inicio (solo móvil) -->
+                        <div class="grid grid-cols-2 gap-2.5 lg:hidden">
+                            <button type="button" data-goto-tab="moves" class="py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md active:scale-95 transition">
+                                ➕ Nuevo Movimiento
+                            </button>
+                            <button type="button" data-goto-tab="analytics" class="py-3 px-3 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 text-xs font-bold shadow-sm active:scale-95 transition">
+                                📊 Ver Análisis
+                            </button>
                         </div>
+
+                        <!-- Tarjetas Progreso -->
+                        <div id="cards-container" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-3"></div>
                     </div>
 
-                    <!-- Botones Informe Mensual, PDF y Excel/CSV -->
-                    <div class="space-y-2.5">
-                        <button type="button" id="btn-report" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md text-xs sm:text-sm transition-colors">
-                            📈 Ver Informe Mensual de Cambios
-                        </button>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <button type="button" id="btn-pdf" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
-                                📄 Extracto PDF
+                    <!-- BLOQUE ANÁLISIS (Gráficos + Top 3 + Reportes) -->
+                    <div data-mobile-tab="analytics" class="mobile-tab-panel flex-col gap-4 min-w-0">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
+                            <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm flex flex-col items-center justify-center">
+                                <h4 class="text-xs font-bold text-gray-500 uppercase mb-4">Distribución de Gastos</h4>
+                                <div id="pie-chart" class="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full shadow-inner transition-all duration-500" style="background: #e2e8f0;">
+                                    <div class="absolute inset-0 m-auto w-20 h-20 sm:w-24 sm:h-24 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center shadow-lg">
+                                        <span class="text-xs font-bold text-gray-400">Gastos</span>
+                                    </div>
+                                </div>
+                                <div id="chart-legend" class="flex flex-wrap justify-center gap-4 mt-4 text-[11px] text-gray-500 dark:text-slate-400 font-medium"></div>
+                            </div>
+
+                            <!-- Resumen semanal + Top 3 + Gastos Hormiga -->
+                            <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 p-4 rounded-xl shadow-sm space-y-4">
+                                <div>
+                                    <h4 class="text-xs font-bold text-gray-500 uppercase mb-3">Gasto por Día (Lun–Dom)</h4>
+                                    <div id="weekly-chart" class="flex items-end gap-1.5"></div>
+                                </div>
+                                <div id="insights-panel" class="pt-3 border-t border-gray-100 dark:border-slate-800"></div>
+                            </div>
+                        </div>
+
+                        <!-- Botones Informe Mensual, PDF y Excel/CSV -->
+                        <div class="space-y-2.5">
+                            <button type="button" id="btn-report" class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md text-xs sm:text-sm transition-colors">
+                                📈 Ver Informe Mensual de Cambios
                             </button>
-                            <button type="button" id="btn-csv" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
-                                📊 Excel / CSV
-                            </button>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" id="btn-pdf" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-indigo-600 dark:text-indigo-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                                    📄 Extracto PDF
+                                </button>
+                                <button type="button" id="btn-csv" class="py-3 px-3 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 text-emerald-600 dark:text-emerald-400 font-bold rounded-xl shadow-sm text-xs hover:bg-gray-50 dark:hover:bg-slate-800 transition-colors">
+                                    📊 Excel / CSV
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </section>
 
-                <!-- COLUMNA DERECHA: Gastos Rápidos, Formulario Detallado e Historial por Día -->
-                <section class="lg:col-span-7 flex flex-col gap-5">
+                <!-- COLUMNA DERECHA (PC) / TAB "MOVIMIENTOS" (Móvil): Registro Rápido, Formulario e Historial -->
+                <section data-mobile-tab="moves" class="mobile-tab-panel lg:col-span-7 flex-col gap-4 min-w-0">
                     <!-- Barra de Registro Rápido (1 toque: gastos o ingresos) -->
                     <div class="bg-white dark:bg-slate-900 p-3.5 rounded-2xl border border-gray-200 dark:border-slate-800 shadow-sm">
                         <p class="text-[10px] font-bold uppercase text-gray-400 mb-2">⚡ Registro Rápido (1 toque)</p>
@@ -300,17 +324,16 @@
                                 <select id="trans-payment" aria-label="Método de pago" class="bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white transition-colors"></select>
                             </div>
 
-                            <!-- Nota opcional y Foto de Recibo -->
-                            <div class="flex items-center gap-2">
-                                <input id="trans-note" type="text" placeholder="Nota opcional (ej. con equipo, supermercado...)" class="flex-1 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-2 text-xs outline-none dark:text-white transition-colors">
-                                <label class="shrink-0 cursor-pointer bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 px-3 py-2 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 transition-colors">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <input id="trans-note" type="text" placeholder="Nota opcional..." class="flex-1 min-w-0 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-2 text-xs outline-none dark:text-white transition-colors">
+                                <label class="shrink-0 cursor-pointer bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 px-2.5 py-2 rounded-lg text-xs font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 transition-colors">
                                     <span id="trans-receipt-label">📷 Recibo</span>
                                     <input id="trans-receipt-input" type="file" accept="image/*" capture="environment" class="hidden">
                                 </label>
                             </div>
 
                             <!-- Dividir cuenta opcional (conectado a "Lo que me deben") -->
-                            <div id="trans-split-wrap" class="flex items-center gap-2">
+                            <div id="trans-split-wrap" class="flex items-center gap-2 min-w-0">
                                 <div class="flex items-center gap-1.5 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-gray-600 dark:text-slate-300 shrink-0">
                                     <span>🤝 Dividir:</span>
                                     <select id="trans-split-count" aria-label="Dividir entre personas" class="bg-transparent font-bold outline-none dark:text-white">
@@ -322,29 +345,30 @@
                                         <option value="6">÷ 6</option>
                                     </select>
                                 </div>
-                                <input id="trans-split-with" type="text" placeholder="¿Con quién? (opcional)" class="hidden flex-1 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-1.5 text-xs outline-none dark:text-white">
+                                <input id="trans-split-with" type="text" placeholder="¿Con quién?" class="hidden flex-1 min-w-0 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 py-1.5 text-xs outline-none dark:text-white">
                             </div>
 
-                            <div class="flex items-center gap-2 h-11">
-                                <select id="trans-currency" aria-label="Moneda" class="h-full bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2 text-xs font-bold outline-none dark:text-white">
+                            <!-- Fila de Monto + Moneda + Impuesto + Botón Agregar (cero desborde en móvil) -->
+                            <div class="flex items-center gap-1.5 sm:gap-2 h-11 min-w-0">
+                                <select id="trans-currency" aria-label="Moneda" class="h-full shrink-0 bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-1.5 sm:px-2 text-[11px] font-bold outline-none dark:text-white">
                                     <option value="COP">COP</option>
                                     <option value="USD">USD</option>
                                     <option value="EUR">EUR</option>
                                 </select>
-                                <input id="trans-amount" type="text" inputmode="numeric" class="flex-1 h-full bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-3 text-sm font-mono outline-none dark:text-white transition-colors" placeholder="$ 0">
+                                <input id="trans-amount" type="text" inputmode="numeric" class="flex-1 min-w-0 h-full bg-gray-100 dark:bg-slate-800 border-none rounded-lg px-2.5 sm:px-3 text-sm font-mono outline-none dark:text-white transition-colors" placeholder="$ 0">
 
                                 <!-- Opción Impuesto Personalizable -->
-                                <label id="trans-tax-wrap" class="checkbox-wrapper flex items-center gap-2 cursor-pointer bg-gray-50 dark:bg-slate-800 px-3 h-full rounded-lg border border-gray-200 dark:border-slate-700 select-none">
+                                <label id="trans-tax-wrap" class="checkbox-wrapper shrink-0 flex items-center gap-1.5 cursor-pointer bg-gray-50 dark:bg-slate-800 px-2 sm:px-3 h-full rounded-lg border border-gray-200 dark:border-slate-700 select-none">
                                     <input type="checkbox" id="trans-tax" class="hidden">
                                     <div class="w-4 h-4 border-2 border-gray-400 rounded flex items-center justify-center transition-colors">
                                         <svg class="w-3 h-3 text-white hidden pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
                                         </svg>
                                     </div>
-                                    <span id="tax-label" class="text-[11px] font-bold text-gray-500 dark:text-gray-400 whitespace-nowrap">4x1000</span>
+                                    <span id="tax-label" class="text-[10px] font-bold text-gray-500 dark:text-gray-400 whitespace-nowrap">4x1000</span>
                                 </label>
 
-                                <button type="button" id="btn-add-trans" class="bg-indigo-600 text-white h-full px-5 rounded-lg font-bold shadow-lg hover:bg-indigo-700 active:scale-95 transition-transform flex items-center justify-center text-xl" aria-label="Agregar movimiento">+</button>
+                                <button type="button" id="btn-add-trans" class="shrink-0 bg-indigo-600 text-white h-full px-3.5 sm:px-5 rounded-lg font-bold shadow-lg hover:bg-indigo-700 active:scale-95 transition-transform flex items-center justify-center text-xl" aria-label="Agregar movimiento">+</button>
                             </div>
                         </div>
                     </div>
@@ -371,11 +395,31 @@
             </div>
         </main>
 
-        <footer class="safe-footer text-center pt-6 mt-auto border-t border-gray-200 dark:border-slate-800/50 bg-gray-50 dark:bg-slate-950 px-4">
+        <footer class="safe-footer text-center pt-5 mt-auto border-t border-gray-200 dark:border-slate-800/50 bg-gray-50 dark:bg-slate-950 px-4">
             <p class="text-[11px] text-gray-500 dark:text-slate-500 font-medium">
                 Desarrollado por <span class="text-indigo-600 dark:text-indigo-400 font-bold">Juan Miguel Rios Redondo</span>
             </p>
         </footer>
+
+        <!-- BARRA DE NAVEGACIÓN INFERIOR (SOLO MÓVIL / TABLET < 1024px) -->
+        <nav id="mobile-bottom-nav" class="safe-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-gray-200 dark:border-slate-800 px-2 pt-1.5 grid grid-cols-4 gap-1 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <button type="button" data-nav-tab="home" class="flex flex-col items-center justify-center py-1 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold transition-colors">
+                <span class="text-lg leading-none">🏠</span>
+                <span class="text-[10px] mt-0.5">Inicio</span>
+            </button>
+            <button type="button" data-nav-tab="moves" class="flex flex-col items-center justify-center py-1 rounded-xl text-gray-400 dark:text-slate-500 font-semibold transition-colors">
+                <span class="text-lg leading-none">📝</span>
+                <span class="text-[10px] mt-0.5">Movimientos</span>
+            </button>
+            <button type="button" data-nav-tab="analytics" class="flex flex-col items-center justify-center py-1 rounded-xl text-gray-400 dark:text-slate-500 font-semibold transition-colors">
+                <span class="text-lg leading-none">📊</span>
+                <span class="text-[10px] mt-0.5">Análisis</span>
+            </button>
+            <button type="button" data-nav-tab="tools" class="flex flex-col items-center justify-center py-1 rounded-xl text-gray-400 dark:text-slate-500 font-semibold transition-colors">
+                <span class="text-lg leading-none">🧰</span>
+                <span class="text-[10px] mt-0.5">Más</span>
+            </button>
+        </nav>
 
         <!-- MODAL CONFIGURACION -->
         <div id="modal-config" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
