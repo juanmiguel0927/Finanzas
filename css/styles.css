@@ -256,3 +256,52 @@ input[type=range]::-webkit-slider-runnable-track {
 .checkbox-wrapper input:checked + div svg {
     display: block;
 }
+
+/* =========================================
+   MODO PRIVACIDAD (OCULTAR SALDOS)
+   ========================================= */
+body.privacy-mode .money-sensitive,
+body.privacy-mode .font-mono {
+    filter: blur(7px);
+    user-select: none;
+    transition: filter 0.2s ease;
+}
+
+body.privacy-mode input.font-mono {
+    filter: none;
+}
+
+/* =========================================
+   PANTALLA DE BLOQUEO PIN
+   ========================================= */
+#pin-lock-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+    color: #f8fafc;
+}
+
+.pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 2px solid rgba(165, 180, 252, 0.5);
+    transition: all 0.15s ease;
+}
+
+.pin-dot.filled {
+    background-color: #818cf8;
+    border-color: #818cf8;
+    transform: scale(1.15);
+}
+
+.pin-shake {
+    animation: pinShake 0.35s ease;
+}
+
+@keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+}

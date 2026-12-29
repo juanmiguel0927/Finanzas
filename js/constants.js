@@ -49,6 +49,7 @@
             'Entretenimiento',
             'Compras',
             'Educación',
+            'Deudas',
             'Ahorro / Inversión',
             'Ingreso / Ventas',
             'Otros'

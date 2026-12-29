@@ -18,6 +18,13 @@
             concepts: [],
             recurring: [],
             quickExpenses: DEFAULT_QUICK_EXPENSES.map(q => ({ ...q })),
+            debts: [],
+            goals: [],
+            walletAdjustments: {},
+            transfers: [],
+            creditCard: { limit: 0, cutDay: 15, payDay: 30 },
+            privacyMode: false,
+            pinCode: '',
             isDark: false,
             taxRate: 4
         };

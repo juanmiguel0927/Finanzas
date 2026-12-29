@@ -43,6 +43,7 @@
     <script defer src="js/drive.js"></script>
     <script defer src="js/ui.js"></script>
     <script defer src="js/pdf.js"></script>
+    <script defer src="js/wealth.js"></script>
     <script defer src="js/app.js"></script>
 </head>
 <body class="bg-gray-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 w-full overflow-x-hidden min-h-screen">
@@ -66,6 +67,35 @@
         </div>
     </div>
 
+    <!-- PANTALLA DE BLOQUEO PIN (OPCIONAL) -->
+    <div id="pin-lock-screen" class="hidden flex flex-col items-center justify-center p-6">
+        <div class="text-center mb-6">
+            <span class="text-3xl">🔒</span>
+            <h2 class="text-xl font-bold text-white mt-2">Ingresa tu PIN</h2>
+            <p class="text-xs text-slate-400 mt-1">Protección de privacidad activa</p>
+        </div>
+        <div id="pin-dots" class="flex gap-4 mb-8">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+        </div>
+        <div id="pin-keypad" class="grid grid-cols-3 gap-3 w-full max-w-[260px]">
+            <button type="button" data-pin-key="1" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">1</button>
+            <button type="button" data-pin-key="2" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">2</button>
+            <button type="button" data-pin-key="3" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">3</button>
+            <button type="button" data-pin-key="4" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">4</button>
+            <button type="button" data-pin-key="5" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">5</button>
+            <button type="button" data-pin-key="6" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">6</button>
+            <button type="button" data-pin-key="7" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">7</button>
+            <button type="button" data-pin-key="8" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">8</button>
+            <button type="button" data-pin-key="9" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">9</button>
+            <div></div>
+            <button type="button" data-pin-key="0" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-xl font-bold text-white active:scale-95 transition">0</button>
+            <button type="button" data-pin-key="del" class="h-14 rounded-2xl bg-white/5 hover:bg-white/15 text-lg font-bold text-slate-300 active:scale-95 transition">⌫</button>
+        </div>
+    </div>
+
     <!-- CONTENEDOR ADAPTATIVO (iPhone, Android, Tablet, PC) -->
     <div id="app" class="w-full max-w-md sm:max-w-xl md:max-w-3xl lg:max-w-6xl mx-auto bg-white dark:bg-slate-950 sm:shadow-2xl relative sm:border-x border-gray-200 dark:border-slate-800 min-h-screen flex flex-col">
 
@@ -86,6 +116,7 @@
                     <span>☁️</span>
                     <span id="drive-label">Drive</span>
                 </button>
+                <button type="button" id="btn-privacy" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Ocultar saldos" title="Ocultar saldos (Privacidad)">👁️</button>
                 <button type="button" id="btn-help" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Ayuda e Ideal Financiero" title="Ayuda e Ideal Financiero">❓</button>
                 <button type="button" id="btn-theme" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Cambiar tema">☀️</button>
                 <button type="button" id="btn-config" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-slate-800 text-gray-600 dark:text-slate-400 transition-colors" aria-label="Configuración">⚙️</button>
@@ -113,6 +144,26 @@
                         📋 Copiar mes anterior
                     </button>
                 </div>
+            </div>
+
+            <!-- Alertas de vencimiento (Deudas / Tarjeta) -->
+            <div id="reminders-banner" class="hidden"></div>
+
+            <!-- Barra de Herramientas Avanzadas (Deudas, Metas, Billeteras, Anual) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" id="btn-open-debts" class="relative flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                    <span>💳 Deudas</span>
+                    <span id="badge-debts-count" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-extrabold"></span>
+                </button>
+                <button type="button" id="btn-open-goals" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-emerald-400 dark:hover:border-emerald-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                    <span>🎯 Metas</span>
+                </button>
+                <button type="button" id="btn-open-wallets" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                    <span>💼 Billeteras</span>
+                </button>
+                <button type="button" id="btn-open-annual" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 hover:border-purple-400 dark:hover:border-purple-500 text-xs font-bold text-gray-700 dark:text-slate-200 shadow-sm transition-colors">
+                    <span>📅 Año</span>
+                </button>
             </div>
 
             <!-- GRID RESPONSIVE PRINCIPAL (1 col en móvil/tablet, 12 cols en PC) -->
@@ -330,6 +381,17 @@
                         </div>
                         <button type="button" id="btn-open-drive-from-config" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold transition-colors">
                             Gestionar
+                        </button>
+                    </div>
+
+                    <!-- Seguridad PIN -->
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl border border-gray-200 dark:border-slate-700 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-gray-700 dark:text-slate-200">🔒 PIN de Seguridad</p>
+                            <p id="conf-pin-status" class="text-[10px] text-gray-400 mt-0.5">Desactivado</p>
+                        </div>
+                        <button type="button" id="btn-manage-pin" class="shrink-0 px-3 py-1.5 rounded-lg bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 text-[11px] font-bold transition-colors">
+                            Activar PIN
                         </button>
                     </div>
 
@@ -659,6 +721,217 @@
                         Desconectar cuenta de Google
                     </button>
                 </div>
+            </div>
+        </div>
+
+        <!-- MODAL DEUDAS (POR PAGAR / POR COBRAR) -->
+        <div id="modal-debts" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+                <div class="flex justify-between items-center mb-3 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">💳 Control de Deudas</h3>
+                        <p class="text-[11px] text-gray-400">Registra lo que debes y lo que te deben con abonos automáticos</p>
+                    </div>
+                    <button type="button" id="btn-close-debts" class="text-gray-400 hover:text-gray-600 p-1 text-lg">✕</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-3 shrink-0">
+                    <div class="bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/50 rounded-xl p-2.5 text-center">
+                        <p class="text-[10px] font-bold uppercase text-rose-500">Debo</p>
+                        <p id="debts-owe-total" class="font-mono text-sm font-extrabold text-rose-600 dark:text-rose-300">$ 0</p>
+                    </div>
+                    <div class="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 rounded-xl p-2.5 text-center">
+                        <p class="text-[10px] font-bold uppercase text-emerald-500">Me deben</p>
+                        <p id="debts-owed-total" class="font-mono text-sm font-extrabold text-emerald-600 dark:text-emerald-300">$ 0</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-2 mb-3 shrink-0">
+                    <button type="button" id="tab-debt-owe" class="flex-1 py-2 rounded-lg text-xs font-bold bg-rose-600 text-white">💸 Lo que debo</button>
+                    <button type="button" id="tab-debt-owed" class="flex-1 py-2 rounded-lg text-xs font-bold bg-gray-100 dark:bg-slate-800 text-gray-500">🤝 Lo que me deben</button>
+                </div>
+
+                <div id="debt-strategy-box" class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/50 rounded-xl p-3 mb-3 space-y-2 shrink-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-300">Plan para salir de deudas</span>
+                        <div class="flex gap-1">
+                            <button type="button" id="btn-strat-snowball" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">❄️ Bola de nieve</button>
+                            <button type="button" id="btn-strat-avalanche" class="px-2 py-0.5 rounded text-[10px] font-bold bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-700">🏔️ Avalancha</button>
+                        </div>
+                    </div>
+                    <p id="debt-strategy-rec" class="text-[11px] text-indigo-900 dark:text-indigo-200"></p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 shrink-0">
+                    <input id="debt-name" type="text" placeholder="Persona o entidad" class="col-span-2 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs outline-none dark:text-white">
+                    <input id="debt-total" type="text" inputmode="numeric" placeholder="Monto $" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs font-mono outline-none dark:text-white">
+                    <input id="debt-interest" type="number" step="0.1" placeholder="% Int." class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs font-mono outline-none dark:text-white">
+                    <input id="debt-due" type="date" aria-label="Fecha límite" class="col-span-1 sm:col-span-2 bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white">
+                    <button type="button" id="btn-add-debt" class="col-span-1 sm:col-span-2 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">+ Agregar</button>
+                </div>
+
+                <div id="debts-list-ui" class="flex-1 overflow-y-auto custom-scrollbar space-y-2.5 pr-1"></div>
+            </div>
+        </div>
+
+        <!-- MODAL REGISTRAR ABONO DE DEUDA -->
+        <div id="modal-debt-pay" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h4 id="debt-pay-title" class="font-bold text-sm dark:text-white truncate">Registrar abono</h4>
+                    <button type="button" id="btn-close-debt-pay" class="text-gray-400">✕</button>
+                </div>
+                <p id="debt-pay-sub" class="text-xs text-gray-400"></p>
+                <input id="debt-pay-amount" type="text" inputmode="numeric" placeholder="$ 0" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2.5 text-sm font-mono outline-none dark:text-white">
+                <select id="debt-pay-method" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white"></select>
+                <label class="flex items-center gap-2 text-xs text-gray-600 dark:text-slate-300 cursor-pointer">
+                    <input id="debt-pay-create-tx" type="checkbox" checked class="rounded">
+                    <span>Registrar también en el historial del mes</span>
+                </label>
+                <button type="button" id="btn-confirm-debt-pay" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Confirmar abono</button>
+            </div>
+        </div>
+
+        <!-- MODAL METAS DE AHORRO (BOLSILLOS) -->
+        <div id="modal-goals" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+                <div class="flex justify-between items-center mb-4 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">🎯 Metas de Ahorro</h3>
+                        <p class="text-[11px] text-gray-400">Crea bolsillos y mira cuánto ahorrar por semana</p>
+                    </div>
+                    <button type="button" id="btn-close-goals" class="text-gray-400 hover:text-gray-600 p-1 text-lg">✕</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mb-4 shrink-0">
+                    <input id="goal-name" type="text" placeholder="Ej. Fondo emergencia, Viaje" class="col-span-2 bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs outline-none dark:text-white">
+                    <input id="goal-target" type="text" inputmode="numeric" placeholder="Meta $" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-xs font-mono outline-none dark:text-white">
+                    <input id="goal-deadline" type="date" aria-label="Fecha meta" class="bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white">
+                    <button type="button" id="btn-add-goal" class="col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">+ Crear Meta</button>
+                </div>
+
+                <div id="goals-list-ui" class="flex-1 overflow-y-auto custom-scrollbar space-y-2.5 pr-1"></div>
+            </div>
+        </div>
+
+        <!-- MODAL APORTAR A META -->
+        <div id="modal-goal-contrib" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-3">
+                <div class="flex justify-between items-center">
+                    <h4 id="goal-contrib-title" class="font-bold text-sm dark:text-white truncate">Aportar a meta</h4>
+                    <button type="button" id="btn-close-goal-contrib" class="text-gray-400">✕</button>
+                </div>
+                <input id="goal-contrib-amount" type="text" inputmode="numeric" placeholder="Monto a ahorrar $" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-3 py-2.5 text-sm font-mono outline-none dark:text-white">
+                <select id="goal-contrib-method" class="w-full bg-gray-100 dark:bg-slate-800 rounded-lg px-2.5 py-2 text-xs outline-none dark:text-white"></select>
+                <label class="flex items-center gap-2 text-xs text-gray-600 dark:text-slate-300 cursor-pointer">
+                    <input id="goal-contrib-create-tx" type="checkbox" checked class="rounded">
+                    <span>Registrar como Ahorro en el mes</span>
+                </label>
+                <button type="button" id="btn-confirm-goal-contrib" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Guardar aporte</button>
+            </div>
+        </div>
+
+        <!-- MODAL BILLETERAS, TRANSFERENCIAS Y TARJETA DE CRÉDITO -->
+        <div id="modal-wallets" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-2xl p-5 border border-gray-200 dark:border-slate-800 flex flex-col max-h-[90vh]">
+                <div class="flex justify-between items-center mb-3 shrink-0">
+                    <div>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">💼 Billeteras y Tarjeta</h3>
+                        <p class="text-[11px] text-gray-400">Saldo total líquido: <strong id="wallets-total-liquid" class="font-mono text-emerald-500">$ 0</strong></p>
+                    </div>
+                    <button type="button" id="btn-close-wallets" class="text-gray-400 hover:text-gray-600 p-1 text-lg">✕</button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto custom-scrollbar space-y-5 pr-1">
+                    <div id="wallets-list-ui" class="space-y-2"></div>
+
+                    <!-- Transferencia entre cuentas -->
+                    <div class="bg-gray-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2">
+                        <p class="text-xs font-bold text-gray-700 dark:text-slate-200">🔁 Transferir entre cuentas (sin afectar gastos)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="transfer-from" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-2 text-xs outline-none dark:text-white"></select>
+                            <select id="transfer-to" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-2 text-xs outline-none dark:text-white"></select>
+                        </div>
+                        <div class="flex gap-2">
+                            <input id="transfer-amount" type="text" inputmode="numeric" placeholder="Monto $" class="flex-1 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-mono outline-none dark:text-white">
+                            <button type="button" id="btn-exec-transfer" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Transferir</button>
+                        </div>
+                    </div>
+
+                    <!-- Ajustar saldo inicial -->
+                    <div class="bg-gray-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700 space-y-2">
+                        <p class="text-xs font-bold text-gray-700 dark:text-slate-200">⚖️ Saldo inicial por cuenta</p>
+                        <div class="flex gap-2">
+                            <select id="wallet-adjust-select" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-2 text-xs outline-none dark:text-white"></select>
+                            <input id="wallet-adjust-amount" type="text" inputmode="numeric" placeholder="Saldo $" class="flex-1 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs font-mono outline-none dark:text-white">
+                            <button type="button" id="btn-save-wallet-adjust" class="px-3 py-2 rounded-lg bg-gray-700 hover:bg-gray-800 text-white text-xs font-bold">Fijar</button>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta de Crédito -->
+                    <div class="bg-indigo-50/70 dark:bg-indigo-950/30 p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-800/50 space-y-3">
+                        <p class="text-xs font-bold text-indigo-800 dark:text-indigo-200">💳 Control Tarjeta de Crédito</p>
+                        <div id="cc-summary-box" class="space-y-1.5"></div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] text-gray-500 font-bold">Cupo $</label>
+                                <input id="cc-limit-input" type="text" inputmode="numeric" placeholder="0" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-500 font-bold">Día corte</label>
+                                <input id="cc-cut-day" type="number" min="1" max="31" value="15" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-500 font-bold">Día pago</label>
+                                <input id="cc-pay-day" type="number" min="1" max="31" value="30" class="w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono outline-none dark:text-white">
+                            </div>
+                        </div>
+                        <button type="button" id="btn-save-cc" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Guardar datos de tarjeta</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL RESUMEN ANUAL (12 MESES) -->
+        <div id="modal-annual" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btn-annual-prev" class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 text-xs font-bold">&lt;</button>
+                        <h3 class="font-bold text-gray-800 dark:text-white text-base">📅 Resumen <span id="annual-year-display">2026</span></h3>
+                        <button type="button" id="btn-annual-next" class="px-2.5 py-1 rounded-lg bg-gray-100 dark:bg-slate-800 text-xs font-bold">&gt;</button>
+                    </div>
+                    <button type="button" id="btn-close-annual" class="text-gray-400 hover:text-gray-600 p-1 text-lg">✕</button>
+                </div>
+
+                <div id="annual-kpis" class="grid grid-cols-3 gap-2"></div>
+
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-[10px] font-bold text-gray-400 uppercase">
+                        <span>Ingresos vs Gastos (12 meses)</span>
+                        <div class="flex gap-3">
+                            <span class="text-emerald-500">■ Ingresos</span>
+                            <span class="text-rose-500">■ Gastos</span>
+                        </div>
+                    </div>
+                    <div id="annual-chart" class="flex items-end gap-1"></div>
+                </div>
+
+                <div id="annual-highlights" class="bg-gray-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-gray-200 dark:border-slate-700/70 space-y-1"></div>
+            </div>
+        </div>
+
+        <!-- MODAL CONFIGURAR PIN -->
+        <div id="modal-pin-setup" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4">
+                <div class="flex justify-between items-center">
+                    <h4 class="font-bold text-sm dark:text-white">🔒 Configurar PIN</h4>
+                    <button type="button" id="btn-close-pin-setup" class="text-gray-400">✕</button>
+                </div>
+                <p class="text-xs text-gray-400">Crea un PIN numérico de 4 dígitos para proteger el acceso a tu app.</p>
+                <input id="pin-new-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.6em] text-2xl font-mono bg-gray-100 dark:bg-slate-800 rounded-xl py-3 outline-none dark:text-white">
+                <button type="button" id="btn-save-pin" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Guardar PIN</button>
+                <button type="button" id="btn-remove-pin" class="hidden w-full py-2 text-xs font-semibold text-rose-500 hover:underline">Desactivar PIN</button>
             </div>
         </div>
 

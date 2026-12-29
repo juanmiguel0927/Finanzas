@@ -49,6 +49,7 @@
 
     function render() {
         renderAll(state, currentDate, currentFilter, searchQuery);
+        if (Finanzas.wealth) Finanzas.wealth.renderReminders();
     }
 
     function refreshDriveUI() {
@@ -837,6 +838,7 @@
         closeReportModal();
         closeHelpModal();
         closeReceiptPreview();
+        if (Finanzas.wealth) Finanzas.wealth.closeWealthModals();
     }
 
     // --- EVENTOS ---
@@ -1101,6 +1103,11 @@
         if (!Array.isArray(state.quickExpenses)) {
             state.quickExpenses = DEFAULT_QUICK_EXPENSES.map(q => ({ ...q }));
         }
+        if (!Array.isArray(state.debts)) state.debts = [];
+        if (!Array.isArray(state.goals)) state.goals = [];
+        if (!Array.isArray(state.transfers)) state.transfers = [];
+        if (!state.walletAdjustments) state.walletAdjustments = {};
+        if (!state.creditCard) state.creditCard = { limit: 0, cutDay: 15, payDay: 30 };
         saveData(state);
 
         populateSelectOptions();
@@ -1111,13 +1118,27 @@
         renderFilters();
         syncDefaultTransactionDate();
         bindEvents();
+        if (Finanzas.wealth) {
+            Finanzas.wealth.init({
+                getState: () => state,
+                getCurrentDate: () => currentDate,
+                onStateChanged: saveAndRender
+            });
+        }
         render();
 
-        // Intro obligatorio de 5 segundos (sin botón de omitir)
+        // Intro obligatorio de 5 segundos (sin botón de omitir) + PIN opcional
         runMandatoryIntro(() => {
-            const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
-            if (!hasSavedConfig && state.transactions.length === 0) {
-                openConfig();
+            const afterUnlock = () => {
+                const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
+                if (!hasSavedConfig && state.transactions.length === 0) {
+                    openConfig();
+                }
+            };
+            if (Finanzas.wealth) {
+                Finanzas.wealth.showPinLockIfEnabled(afterUnlock);
+            } else {
+                afterUnlock();
             }
         });
     });
