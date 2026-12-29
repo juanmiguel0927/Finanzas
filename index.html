@@ -4,14 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Finanzas">
     <title>Finanzas - Juan Miguel Rios Redondo</title>
 
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/gif" href="ICO.gif">
-    <link rel="apple-touch-icon" href="ICO.gif">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 
     <!-- Tailwind CSS local (100% offline y online) -->
     <script src="vendor/tailwindcss.js"></script>
@@ -110,6 +111,11 @@
             </div>
 
             <div class="flex items-center gap-1 sm:gap-2">
+                <!-- Botón Instalar App (Android, iPhone y PC) -->
+                <button type="button" id="btn-install-app" class="hidden flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm transition-colors" title="Instalar Finanzas en tu dispositivo">
+                    <span>📲</span>
+                    <span class="hidden sm:inline">Instalar</span>
+                </button>
                 <!-- Google Drive (Nube personal de cada usuario) -->
                 <button type="button" id="btn-drive" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-[11px] font-bold text-gray-600 dark:text-slate-300 border border-gray-200 dark:border-slate-700 transition-colors" title="Sincronizar con tu Google Drive">
                     <span id="drive-dot" class="w-2 h-2 rounded-full bg-gray-400"></span>
@@ -932,6 +938,50 @@
                 <input id="pin-new-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full text-center tracking-[0.6em] text-2xl font-mono bg-gray-100 dark:bg-slate-800 rounded-xl py-3 outline-none dark:text-white">
                 <button type="button" id="btn-save-pin" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Guardar PIN</button>
                 <button type="button" id="btn-remove-pin" class="hidden w-full py-2 text-xs font-semibold text-rose-500 hover:underline">Desactivar PIN</button>
+            </div>
+        </div>
+
+        <!-- MODAL INSTALAR EN IPHONE / ANDROID -->
+        <div id="modal-install-guide" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div class="flex items-center gap-2.5">
+                        <img src="icons/icon-180.png" alt="Finanzas" class="w-10 h-10 rounded-xl shadow">
+                        <div>
+                            <h3 class="font-bold text-sm text-gray-800 dark:text-white">Instalar Finanzas</h3>
+                            <p id="install-guide-subtitle" class="text-[11px] text-gray-400">Agrégala a tu pantalla de inicio</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-close-install-guide" class="text-gray-400 hover:text-gray-600 p-1">✕</button>
+                </div>
+
+                <div id="install-steps-ios" class="hidden space-y-2.5 text-xs text-gray-600 dark:text-slate-300">
+                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                        <p class="font-bold text-gray-800 dark:text-white">1. Abre esta página en Safari</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">En iPhone/iPad la instalación se hace desde el navegador Safari.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                        <p class="font-bold text-gray-800 dark:text-white">2. Toca el botón Compartir (⬆️)</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Es el ícono de un cuadrado con una flecha hacia arriba en la barra inferior.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                        <p class="font-bold text-gray-800 dark:text-white">3. Toca "Agregar a inicio" (➕)</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Luego pulsa <strong>Agregar</strong> arriba a la derecha. ¡Quedará como una app nativa!</p>
+                    </div>
+                </div>
+
+                <div id="install-steps-android" class="hidden space-y-2.5 text-xs text-gray-600 dark:text-slate-300">
+                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                        <p class="font-bold text-gray-800 dark:text-white">1. Toca el menú del navegador (⋮)</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Arriba a la derecha en Chrome, Edge o Samsung Internet.</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                        <p class="font-bold text-gray-800 dark:text-white">2. Elige "Instalar aplicación"</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">O <strong>"Agregar a la pantalla principal"</strong> y confirma. ¡Funcionará incluso sin internet!</p>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-ok-install-guide" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Entendido</button>
             </div>
         </div>
 

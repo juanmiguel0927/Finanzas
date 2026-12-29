@@ -46,6 +46,7 @@
     let pendingReceiptDataUrl = '';
     let editReceiptDataUrl = '';
     let configIncomeMode = 'variable';
+    let deferredInstallPrompt = null;
 
     function render() {
         renderAll(state, currentDate, currentFilter, searchQuery);
@@ -92,13 +93,68 @@
         }, INTRO_DURATION_MS);
     }
 
-    // --- PWA SERVICE WORKER & GOOGLE DRIVE ---
+    // --- PWA SERVICE WORKER, INSTALACIÓN (ANDROID / IPHONE) & GOOGLE DRIVE ---
     function registerServiceWorker() {
         if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
             navigator.serviceWorker.register('./sw.js').catch((err) => {
                 console.warn('Service Worker no registrado:', err);
             });
         }
+    }
+
+    function isAppInstalled() {
+        return (
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true
+        );
+    }
+
+    function isIOSDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function setupInstallExperience() {
+        const installBtn = document.getElementById('btn-install-app');
+        if (!installBtn || isAppInstalled()) return;
+
+        // En iPhone/iPad (Safari) o Android sin evento nativo aún, mostramos el botón
+        if (isIOSDevice()) {
+            installBtn.classList.remove('hidden');
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            installBtn.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            installBtn.classList.add('hidden');
+            showToast('¡Finanzas instalada en tu dispositivo!', { type: 'success' });
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                    installBtn.classList.add('hidden');
+                }
+                return;
+            }
+
+            // Guía visual para iPhone Safari o navegadores sin prompt automático
+            const ios = isIOSDevice();
+            document.getElementById('install-steps-ios').classList.toggle('hidden', !ios);
+            document.getElementById('install-steps-android').classList.toggle('hidden', ios);
+            document.getElementById('install-guide-subtitle').innerText = ios
+                ? 'En iPhone / iPad (Safari)'
+                : 'En Android / Navegador';
+            document.getElementById('modal-install-guide').classList.remove('hidden');
+        });
     }
 
     function openDriveModal() {
@@ -838,6 +894,8 @@
         closeReportModal();
         closeHelpModal();
         closeReceiptPreview();
+        const ig = document.getElementById('modal-install-guide');
+        if (ig) ig.classList.add('hidden');
         if (Finanzas.wealth) Finanzas.wealth.closeWealthModals();
     }
 
@@ -1056,6 +1114,11 @@
             refreshDriveUI();
         });
 
+        // Modal Guía de Instalación
+        const closeInstallGuide = () => document.getElementById('modal-install-guide').classList.add('hidden');
+        document.getElementById('btn-close-install-guide').addEventListener('click', closeInstallGuide);
+        document.getElementById('btn-ok-install-guide').addEventListener('click', closeInstallGuide);
+
         // Cerrar modales al hacer clic en el fondo oscuro
         [
             'modal-config',
@@ -1066,7 +1129,8 @@
             'modal-quick',
             'modal-report',
             'modal-help',
-            'modal-receipt'
+            'modal-receipt',
+            'modal-install-guide'
         ].forEach(id => {
             const modal = document.getElementById(id);
             modal.addEventListener('click', (e) => {
@@ -1096,6 +1160,7 @@
     // --- INICIALIZACIÓN ---
     document.addEventListener('DOMContentLoaded', () => {
         registerServiceWorker();
+        setupInstallExperience();
 
         state = loadData();
         if (state.taxRate === undefined) state.taxRate = 4;
