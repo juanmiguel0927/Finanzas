@@ -184,15 +184,18 @@
             return;
         }
 
-        // Si no figura como instalada, mostrar botón en el header
-        if (localStorage.getItem(INSTALLED_FLAG_KEY) !== '1') {
+        // En iOS (Safari no tiene beforeinstallprompt), mostrar botón en el header mientras no esté en modo app
+        if (isIOSDevice()) {
             installBtn.classList.remove('hidden');
+        } else {
+            // En Android/PC, mantener oculto hasta que el navegador confirme con beforeinstallprompt que NO está instalada
+            installBtn.classList.add('hidden');
         }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            // Si Chrome dispara este evento, la app NO está instalada (o fue desinstalada)
+            // Confirmado por el navegador: la app NO está instalada
             localStorage.removeItem(INSTALLED_FLAG_KEY);
             installBtn.classList.remove('hidden');
 
@@ -1356,6 +1359,7 @@
         // Modal Guía de Instalación
         const closeInstallGuide = () => {
             installModalDismissed = true;
+            if (isIOSDevice()) localStorage.setItem('finanzas_ios_install_dismissed', '1');
             document.getElementById('modal-install-guide').classList.add('hidden');
         };
         document.getElementById('btn-close-install-guide').addEventListener('click', closeInstallGuide);
@@ -1464,16 +1468,28 @@
                 introFinished = true;
                 const installStatus = await getInstallStatus();
                 const installBtn = document.getElementById('btn-install-app');
+
                 if (installStatus.installed) {
                     if (installBtn) installBtn.classList.add('hidden');
-                    if (installStatus.inBrowserTab) {
-                        showToast('📱 Ya tienes Finanzas instalada. Ábrela desde tu pantalla de inicio.', { type: 'info', duration: 4000 });
-                    }
                     const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
                     if (!hasSavedConfig && state.transactions.length === 0) openConfig();
-                } else if (!installModalDismissed) {
-                    openInstallModal();
+                    return;
                 }
+
+                // Android / PC: abrir modal solo si el navegador confirmó con beforeinstallprompt que NO está instalada
+                if (deferredInstallPrompt && !installModalDismissed) {
+                    openInstallModal();
+                    return;
+                }
+
+                // iPhone / iPad (Safari): mostrar guía solo si no la cerró antes
+                if (isIOSDevice() && !installModalDismissed && localStorage.getItem('finanzas_ios_install_dismissed') !== '1') {
+                    openInstallModal();
+                    return;
+                }
+
+                const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
+                if (!hasSavedConfig && state.transactions.length === 0) openConfig();
             };
             if (Finanzas.wealth) {
                 Finanzas.wealth.showPinLockIfEnabled(afterUnlock);
