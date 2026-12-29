@@ -10,6 +10,11 @@
             pWants: 30,
             pSavings: 20
         },
+        CURRENCIES: {
+            COP: { code: 'COP', symbol: '$', locale: 'es-CO', label: 'COP ($)' },
+            USD: { code: 'USD', symbol: 'US$', locale: 'en-US', label: 'USD (US$)' },
+            EUR: { code: 'EUR', symbol: '€', locale: 'es-ES', label: 'EUR (€)' }
+        },
         GOOGLE_DRIVE: {
             // OAuth 2.0 Client ID de Google Cloud Console (External / Producción)
             CLIENT_ID: '752854577077-1n30ejfu9tmrge3o0le7k0nlggak0qon.apps.googleusercontent.com',

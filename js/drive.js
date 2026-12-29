@@ -113,7 +113,7 @@
         return data.email || '';
     }
 
-    async function findBackupFileId() {
+    async function findBackupFileMeta() {
         const query = encodeURIComponent(`name='${GOOGLE_DRIVE.FILE_NAME}' and trashed=false`);
         const res = await fetch(
             `https://www.googleapis.com/drive/v3/files?q=${query}&spaces=drive&fields=files(id,name,modifiedTime)`,
@@ -121,7 +121,26 @@
         );
         if (!res.ok) throw new Error('Error al buscar respaldo en Google Drive.');
         const data = await res.json();
-        return data.files && data.files.length > 0 ? data.files[0].id : '';
+        return data.files && data.files.length > 0 ? data.files[0] : null;
+    }
+
+    async function findBackupFileId() {
+        const meta = await findBackupFileMeta();
+        return meta ? meta.id : '';
+    }
+
+    async function checkCloudNewer(localUpdatedAt) {
+        if (!navigator.onLine || !isConnected()) return null;
+        const meta = await findBackupFileMeta();
+        if (!meta || !meta.modifiedTime) return null;
+        const cloudMs = new Date(meta.modifiedTime).getTime();
+        const localMs = localUpdatedAt ? new Date(localUpdatedAt).getTime() : 0;
+        const cfg = getSavedConfig();
+        const lastSyncMs = cfg.lastSync ? new Date(cfg.lastSync).getTime() : 0;
+        if (cloudMs > localMs + 5000 && cloudMs > lastSyncMs + 5000) {
+            return { fileId: meta.id, modifiedTime: meta.modifiedTime };
+        }
+        return null;
     }
 
     async function uploadState(state) {
@@ -236,7 +255,7 @@
         });
     }
 
-    function scheduleAutoSync(state, onStatusChange) {
+    function scheduleAutoSync(state, onStatusChange, onConflict) {
         const cfg = getSavedConfig();
         if (!cfg.autoSync || !hasLinkedAccount()) return;
 
@@ -249,6 +268,11 @@
         clearTimeout(syncTimer);
         syncTimer = setTimeout(async () => {
             try {
+                const newer = await checkCloudNewer(state.updatedAt);
+                if (newer && typeof onConflict === 'function') {
+                    onConflict(newer);
+                    return;
+                }
                 await uploadState(state);
                 if (onStatusChange) onStatusChange('synced');
             } catch {
@@ -265,6 +289,7 @@
         hasLinkedAccount,
         connect,
         disconnect,
+        checkCloudNewer,
         uploadState,
         downloadState,
         scheduleAutoSync

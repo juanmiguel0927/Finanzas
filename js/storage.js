@@ -23,6 +23,9 @@
             walletAdjustments: {},
             transfers: [],
             creditCard: { limit: 0, cutDay: 15, payDay: 30 },
+            subLimits: {},
+            currency: { code: 'COP', usdRate: 4200, eurRate: 4550 },
+            updatedAt: new Date().toISOString(),
             privacyMode: false,
             pinCode: '',
             isDark: false,
@@ -57,7 +60,10 @@
         return createInitialState();
     }
 
-    function saveData(state) {
+    function saveData(state, keepTimestamp = false) {
+        if (!keepTimestamp) {
+            state.updatedAt = new Date().toISOString();
+        }
         localStorage.setItem(DB_KEY, JSON.stringify(state));
     }
 

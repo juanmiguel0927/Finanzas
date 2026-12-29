@@ -85,6 +85,19 @@
             }
         }
 
+        // Alertas de topes por subcategoría (>= 80%)
+        Object.entries(state.subLimits || {}).forEach(([sub, limit]) => {
+            if (!limit || limit <= 0) return;
+            const spent = summary.bySubcategory[sub] || 0;
+            const pct = Math.round((spent / limit) * 100);
+            if (pct >= 80) {
+                alerts.push({
+                    target: 'sublimits',
+                    text: `🎯 Tope ${sub}: ${pct}% usado ($ ${formatCOP(spent)} / $ ${formatCOP(limit)})`
+                });
+            }
+        });
+
         if (alerts.length === 0) {
             banner.classList.add('hidden');
             banner.innerHTML = '';
@@ -766,6 +779,7 @@
             if (!btn) return;
             if (btn.dataset.reminderTarget === 'debts') openDebtsModal();
             else if (btn.dataset.reminderTarget === 'wallets') openWalletsModal();
+            else if (btn.dataset.reminderTarget === 'sublimits' && Finanzas.extras) Finanzas.extras.openSubLimitsModal();
         });
 
         // Deudas
@@ -864,6 +878,7 @@
 
     Finanzas.wealth = {
         init,
+        computeWalletBalances,
         renderReminders,
         applyPrivacyUI,
         updatePinConfigUI,

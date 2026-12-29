@@ -1,20 +1,31 @@
 (() => {
     const Finanzas = (window.Finanzas = window.Finanzas || {});
-    const { CATEGORY_ICONS, SMART_ICONS, MONTH_NAMES } = Finanzas.CONSTANTS;
+    const { CATEGORY_ICONS, SMART_ICONS, MONTH_NAMES, CURRENCIES } = Finanzas.CONSTANTS;
 
-    const copFormatter = new Intl.NumberFormat('es-CO');
+    let activeCurrency = CURRENCIES.COP;
+    let numFormatter = new Intl.NumberFormat(activeCurrency.locale);
+
+    function setActiveCurrency(code) {
+        activeCurrency = CURRENCIES[code] || CURRENCIES.COP;
+        numFormatter = new Intl.NumberFormat(activeCurrency.locale);
+    }
+
+    function getActiveCurrency() {
+        return activeCurrency;
+    }
 
     function formatCOP(num) {
-        return copFormatter.format(Math.round(Number(num) || 0));
+        const prefix = activeCurrency.code === 'COP' ? '' : `${activeCurrency.symbol} `;
+        return `${prefix}${numFormatter.format(Math.round(Number(num) || 0))}`;
     }
 
     function parseClean(str) {
-        return parseFloat(String(str).replace(/\./g, '').replace(/,/g, '.')) || 0;
+        return parseFloat(String(str).replace(/[^\d,-]/g, '').replace(/\./g, '').replace(/,/g, '.')) || 0;
     }
 
     function formatInput(el) {
         const val = el.value.replace(/\D/g, '');
-        el.value = val !== '' ? copFormatter.format(parseInt(val, 10)) : '';
+        el.value = val !== '' ? numFormatter.format(parseInt(val, 10)) : '';
     }
 
     function getMonthKey(date) {
@@ -102,6 +113,8 @@
     }
 
     Finanzas.utils = {
+        setActiveCurrency,
+        getActiveCurrency,
         formatCOP,
         parseClean,
         formatInput,

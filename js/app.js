@@ -2,6 +2,7 @@
     const Finanzas = (window.Finanzas = window.Finanzas || {});
     const { INTRO_DURATION_MS, DEFAULT_QUICK_EXPENSES } = Finanzas.CONSTANTS;
     const {
+        setActiveCurrency,
         formatCOP,
         parseClean,
         formatInput,
@@ -62,7 +63,22 @@
     function saveAndRender() {
         saveData(state);
         render();
-        drive.scheduleAutoSync(state, () => refreshDriveUI());
+        drive.scheduleAutoSync(
+            state,
+            () => refreshDriveUI(),
+            async () => {
+                const wantCloud = await showConfirm({
+                    title: 'Datos más recientes en Drive',
+                    message: 'Otro dispositivo subió cambios más nuevos a tu Google Drive. ¿Deseas descargarlos para no perderlos?',
+                    confirmText: 'Descargar de Drive'
+                });
+                if (wantCloud) {
+                    handleDriveDownload(true);
+                } else {
+                    handleDriveUpload();
+                }
+            }
+        );
     }
 
     function syncDefaultTransactionDate() {
@@ -376,9 +392,13 @@
         const monthName = document.getElementById('current-month-display').innerText;
 
         document.getElementById('config-month-label').innerText = `(${monthName})`;
-        document.getElementById('conf-income').value = formatCOP(budget.income);
+        document.getElementById('conf-income').value = formatCOP(budget.income).replace(/^[^\d]+/, '');
         document.getElementById('conf-tax-rate').value = state.taxRate ?? 4;
         document.getElementById('conf-auto-dist').checked = Boolean(budget.autoMode);
+        const cur = state.currency || { code: 'COP', usdRate: 4200, eurRate: 4550 };
+        document.getElementById('conf-currency').value = cur.code || 'COP';
+        document.getElementById('conf-usd-rate').value = cur.usdRate || 4200;
+        document.getElementById('conf-eur-rate').value = cur.eurRate || 4550;
         setConfigIncomeMode(budget.incomeMode || (budget.income > 0 ? 'fixed' : 'variable'));
 
         const copyBtn = document.getElementById('btn-copy-prev-budget');
@@ -425,6 +445,13 @@
 
         const rawTax = parseFloat(document.getElementById('conf-tax-rate').value);
         state.taxRate = Number.isNaN(rawTax) ? 0 : Math.max(0, rawTax);
+        state.currency = {
+            code: document.getElementById('conf-currency').value || 'COP',
+            usdRate: parseFloat(document.getElementById('conf-usd-rate').value) || 4200,
+            eurRate: parseFloat(document.getElementById('conf-eur-rate').value) || 4550
+        };
+        setActiveCurrency(state.currency.code);
+        document.getElementById('trans-currency').value = state.currency.code;
         updateTaxLabel(state.taxRate);
 
         saveAndRender();
@@ -460,16 +487,28 @@
         const dateInput = document.getElementById('trans-date');
 
         const name = nameInput.value.trim();
-        const baseAmount = parseClean(amountInput.value);
+        const rawInputAmount = parseClean(amountInput.value);
+        const inputCurrency = document.getElementById('trans-currency').value || (state.currency?.code || 'COP');
+        const mainCurrency = state.currency?.code || 'COP';
+        const baseAmount = Finanzas.extras
+            ? Finanzas.extras.convertToMainCurrency(rawInputAmount, inputCurrency, state)
+            : rawInputAmount;
         const cat = catSelect.value;
         const subcategory = subcatSelect.value || 'Otros';
         const paymentMethod = paymentSelect.value || 'Efectivo';
-        const note = noteInput.value.trim();
+        let note = noteInput.value.trim();
         const hasTax = taxCheckbox.checked;
+        const splitCount = cat === 'extra' ? 1 : (parseInt(document.getElementById('trans-split-count').value, 10) || 1);
+        const splitWith = document.getElementById('trans-split-with').value.trim();
 
         if (!name || baseAmount <= 0) {
             showToast('Escribe un concepto y un monto mayor a 0.', { type: 'warning' });
             return;
+        }
+
+        if (inputCurrency !== mainCurrency) {
+            const convNote = `Original: ${rawInputAmount} ${inputCurrency}`;
+            note = note ? `${note} · ${convNote}` : convNote;
         }
 
         if (!state.concepts.includes(name)) state.concepts.push(name);
@@ -483,6 +522,25 @@
             finalAmount += taxValue;
         }
 
+        // Si se divide la cuenta entre varias personas, solo carga tu parte y el resto va a "Lo que me deben"
+        if (splitCount > 1) {
+            const myShare = Math.round(finalAmount / splitCount);
+            const owedAmount = Math.max(0, finalAmount - myShare);
+            const splitNote = `Dividido ÷${splitCount} (Total: $${formatCOP(finalAmount)})`;
+            note = note ? `${note} · ${splitNote}` : splitNote;
+            if (!state.debts) state.debts = [];
+            state.debts.unshift({
+                id: Date.now() + 1,
+                type: 'owed',
+                name: `${name}${splitWith ? ` (${splitWith})` : ` (÷${splitCount})`}`,
+                total: owedAmount,
+                paid: 0,
+                interestRate: 0,
+                dueDate: ''
+            });
+            finalAmount = myShare;
+        }
+
         const transDate = parseDateInputValue(dateInput.value);
 
         state.transactions.unshift({
@@ -490,7 +548,7 @@
             date: transDate.toISOString(),
             name,
             amount: finalAmount,
-            baseAmount,
+            baseAmount: splitCount > 1 ? finalAmount : baseAmount,
             category: cat,
             subcategory,
             paymentMethod,
@@ -504,12 +562,21 @@
         amountInput.value = '';
         noteInput.value = '';
         taxCheckbox.checked = false;
+        document.getElementById('trans-split-count').value = '1';
+        document.getElementById('trans-split-with').value = '';
+        document.getElementById('trans-split-with').classList.add('hidden');
+        document.getElementById('trans-currency').value = mainCurrency;
         pendingReceiptDataUrl = '';
         document.getElementById('trans-receipt-input').value = '';
         updateNewReceiptLabel();
         syncDefaultTransactionDate();
         saveAndRender();
-        showToast(`Movimiento "${name}" agregado.`, { type: 'success', duration: 2200 });
+        showToast(
+            splitCount > 1
+                ? `"${name}" dividido ÷${splitCount}: tu parte registrada y el resto en Deudas (Me deben).`
+                : `Movimiento "${name}" agregado.`,
+            { type: 'success', duration: 3000 }
+        );
     }
 
     function openEditModal(id) {
@@ -912,6 +979,7 @@
         const ig = document.getElementById('modal-install-guide');
         if (ig) ig.classList.add('hidden');
         if (Finanzas.wealth) Finanzas.wealth.closeWealthModals();
+        if (Finanzas.extras) Finanzas.extras.closeExtraModals();
     }
 
     // --- EVENTOS ---
@@ -955,10 +1023,15 @@
         document.getElementById('trans-cat').addEventListener('change', (e) => {
             const isIncome = e.target.value === 'extra';
             document.getElementById('trans-tax-wrap').classList.toggle('hidden', isIncome);
+            document.getElementById('trans-split-wrap').classList.toggle('hidden', isIncome);
             if (isIncome) {
                 document.getElementById('trans-tax').checked = false;
+                document.getElementById('trans-split-count').value = '1';
                 document.getElementById('trans-subcat').value = 'Ingreso / Ventas';
             }
+        });
+        document.getElementById('trans-split-count').addEventListener('change', (e) => {
+            document.getElementById('trans-split-with').classList.toggle('hidden', Number(e.target.value) <= 1);
         });
         document.getElementById('trans-receipt-input').addEventListener('change', async (e) => {
             const file = e.target.files[0];
@@ -1191,7 +1264,11 @@
         if (!Array.isArray(state.transfers)) state.transfers = [];
         if (!state.walletAdjustments) state.walletAdjustments = {};
         if (!state.creditCard) state.creditCard = { limit: 0, cutDay: 15, payDay: 30 };
-        saveData(state);
+        if (!state.subLimits) state.subLimits = {};
+        if (!state.currency) state.currency = { code: 'COP', usdRate: 4200, eurRate: 4550 };
+        setActiveCurrency(state.currency.code);
+        document.getElementById('trans-currency').value = state.currency.code;
+        saveData(state, true);
 
         populateSelectOptions();
         updateThemeUI(state.isDark);
@@ -1203,6 +1280,13 @@
         bindEvents();
         if (Finanzas.wealth) {
             Finanzas.wealth.init({
+                getState: () => state,
+                getCurrentDate: () => currentDate,
+                onStateChanged: saveAndRender
+            });
+        }
+        if (Finanzas.extras) {
+            Finanzas.extras.init({
                 getState: () => state,
                 getCurrentDate: () => currentDate,
                 onStateChanged: saveAndRender
