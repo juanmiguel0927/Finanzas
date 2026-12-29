@@ -121,11 +121,37 @@
         }
     }
 
+    const INSTALLED_FLAG_KEY = 'finanzas_pwa_installed';
+
     function isAppInstalled() {
         return (
             window.matchMedia('(display-mode: standalone)').matches ||
             window.navigator.standalone === true
         );
+    }
+
+    async function getInstallStatus() {
+        if (isAppInstalled()) {
+            localStorage.setItem(INSTALLED_FLAG_KEY, '1');
+            return { installed: true, inBrowserTab: false };
+        }
+
+        if (typeof navigator.getInstalledRelatedApps === 'function') {
+            try {
+                const related = await navigator.getInstalledRelatedApps();
+                if (Array.isArray(related) && related.length > 0) {
+                    localStorage.setItem(INSTALLED_FLAG_KEY, '1');
+                    return { installed: true, inBrowserTab: true };
+                }
+            } catch { /* ignorar si no soportado */ }
+        }
+
+        // Si el navegador no disparó beforeinstallprompt y ya fue instalada antes, no insistir con el modal
+        if (!deferredInstallPrompt && localStorage.getItem(INSTALLED_FLAG_KEY) === '1') {
+            return { installed: true, inBrowserTab: true };
+        }
+
+        return { installed: false, inBrowserTab: true };
     }
 
     function isIOSDevice() {
@@ -150,17 +176,26 @@
 
     function setupInstallExperience() {
         const installBtn = document.getElementById('btn-install-app');
-        if (!installBtn || isAppInstalled()) return;
+        if (!installBtn) return;
 
-        // Mostrar siempre el botón de respaldo en el header mientras no esté instalada
-        installBtn.classList.remove('hidden');
+        if (isAppInstalled()) {
+            localStorage.setItem(INSTALLED_FLAG_KEY, '1');
+            installBtn.classList.add('hidden');
+            return;
+        }
+
+        // Si no figura como instalada, mostrar botón en el header
+        if (localStorage.getItem(INSTALLED_FLAG_KEY) !== '1') {
+            installBtn.classList.remove('hidden');
+        }
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
+            // Si Chrome dispara este evento, la app NO está instalada (o fue desinstalada)
+            localStorage.removeItem(INSTALLED_FLAG_KEY);
             installBtn.classList.remove('hidden');
 
-            // Si el intro ya terminó y el usuario no cerró el modal, actualizar o abrir el modal con el botón nativo
             if (introFinished && !installModalDismissed) {
                 openInstallModal();
             }
@@ -168,9 +203,10 @@
 
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
+            localStorage.setItem(INSTALLED_FLAG_KEY, '1');
             installBtn.classList.add('hidden');
             document.getElementById('modal-install-guide').classList.add('hidden');
-            showToast('¡Finanzas instalada en tu dispositivo!', { type: 'success' });
+            showToast('¡Finanzas instalada! Ábrela desde tu pantalla de inicio.', { type: 'success', duration: 4000 });
         });
 
         installBtn.addEventListener('click', () => {
@@ -183,6 +219,7 @@
             const choice = await deferredInstallPrompt.userChoice;
             if (choice.outcome === 'accepted') {
                 deferredInstallPrompt = null;
+                localStorage.setItem(INSTALLED_FLAG_KEY, '1');
                 installBtn.classList.add('hidden');
                 document.getElementById('modal-install-guide').classList.add('hidden');
             }
@@ -1423,13 +1460,19 @@
 
         // Intro obligatorio de 5 segundos (sin botón de omitir) + PIN opcional + Modal automático de instalación
         runMandatoryIntro(() => {
-            const afterUnlock = () => {
+            const afterUnlock = async () => {
                 introFinished = true;
-                const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
-                if (!isAppInstalled() && !installModalDismissed) {
+                const installStatus = await getInstallStatus();
+                const installBtn = document.getElementById('btn-install-app');
+                if (installStatus.installed) {
+                    if (installBtn) installBtn.classList.add('hidden');
+                    if (installStatus.inBrowserTab) {
+                        showToast('📱 Ya tienes Finanzas instalada. Ábrela desde tu pantalla de inicio.', { type: 'info', duration: 4000 });
+                    }
+                    const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
+                    if (!hasSavedConfig && state.transactions.length === 0) openConfig();
+                } else if (!installModalDismissed) {
                     openInstallModal();
-                } else if (!hasSavedConfig && state.transactions.length === 0) {
-                    openConfig();
                 }
             };
             if (Finanzas.wealth) {
