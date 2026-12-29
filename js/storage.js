@@ -101,6 +101,7 @@
             const adaptive = computeAdaptiveDistribution(state, date);
             return {
                 income: 0,
+                incomeMode: 'variable',
                 mNeeds: 0,
                 mWants: 0,
                 mSavings: 0,
@@ -111,11 +112,14 @@
             };
         }
 
+        const incomeMode = stored.incomeMode || (stored.income > 0 ? 'fixed' : 'variable');
+
         if (stored.autoMode) {
             const adaptive = computeAdaptiveDistribution(state, date);
             const inc = stored.income || 0;
             return {
                 ...stored,
+                incomeMode,
                 pNeeds: adaptive.pNeeds,
                 pWants: adaptive.pWants,
                 pSavings: adaptive.pSavings,
@@ -126,7 +130,7 @@
             };
         }
 
-        return stored;
+        return { ...stored, incomeMode };
     }
 
     function hasPreviousMonthBudget(state, date) {
@@ -170,10 +174,12 @@
 
         let totalSpent = 0;
         let totalExtra = 0;
+        let incomeCount = 0;
         let totalTax = 0;
         let antCount = 0;
         let antTotal = 0;
         let todaySpent = 0;
+        let todayIncome = 0;
 
         const todayKey = toDateInputValue(new Date());
 
@@ -184,6 +190,8 @@
 
             if (t.category === 'extra') {
                 totalExtra += t.amount;
+                incomeCount++;
+                if (dayKey === todayKey) todayIncome += t.amount;
                 return;
             }
 
@@ -217,6 +225,17 @@
         const totalIncome = budget.income + totalExtra;
         const balance = totalIncome - totalSpent;
 
+        // Si el ingreso es variable (diario/semanal) o no hay sueldo fijo, los topes se calculan sobre las entradas reales
+        const isVariableIncome = budget.incomeMode === 'variable' || budget.income === 0;
+        const effectiveBudget = isVariableIncome
+            ? {
+                  ...budget,
+                  mNeeds: Math.round(totalIncome * ((budget.pNeeds || 0) / 100)),
+                  mWants: Math.round(totalIncome * ((budget.pWants || 0) / 100)),
+                  mSavings: Math.round(totalIncome * ((budget.pSavings || 0) / 100))
+              }
+            : budget;
+
         // Cálculo de presupuesto diario
         const now = new Date();
         const daysInMonth = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
@@ -232,12 +251,15 @@
             .map(([name, amount]) => ({ name, amount }));
 
         return {
-            budget,
+            budget: effectiveBudget,
+            isVariableIncome,
             transactions,
             spent,
             totalIncome,
             totalSpent,
             totalExtra,
+            incomeCount,
+            todayIncome,
             totalTax,
             balance,
             byWeekday,

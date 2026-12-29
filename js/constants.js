@@ -25,6 +25,7 @@
         ],
         DEFAULT_BUDGET: {
             income: 0,
+            incomeMode: 'variable', // 'fixed' (mensual fijo) | 'variable' (diario / semanal / entradas)
             mNeeds: 0,
             mWants: 0,
             mSavings: 0,
@@ -49,6 +50,7 @@
             'Compras',
             'Educación',
             'Ahorro / Inversión',
+            'Ingreso / Ventas',
             'Otros'
         ],
         PAYMENT_METHODS: [
@@ -74,13 +76,13 @@
             needs: 'Fijos',
             wants: 'Gustos',
             savings: 'Ahorro',
-            extra: 'Extra'
+            extra: 'Ingresos'
         },
         THEME: {
             needs: { label: 'Fijos', color: 'bg-blue-500', text: 'text-blue-500' },
             wants: { label: 'Gustos', color: 'bg-pink-500', text: 'text-pink-500' },
             savings: { label: 'Ahorro', color: 'bg-emerald-500', text: 'text-emerald-500' },
-            extra: { label: 'Extra', color: 'bg-purple-500', text: 'text-purple-500' }
+            extra: { label: 'Ingresos', color: 'bg-purple-500', text: 'text-purple-500' }
         },
         SMART_ICONS: {
             netflix: '🎬',

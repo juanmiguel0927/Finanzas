@@ -383,13 +383,19 @@
 
         if (bar) {
             const chips = list
-                .map(q => `
-                    <button type="button" data-quick-run="${q.id}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-200 text-xs font-bold transition-colors active:scale-95">
-                        <span>${getIcon(q.name, q.category)}</span>
-                        <span>${escapeHTML(q.name)}</span>
-                        <span class="font-mono text-[10px] opacity-80">$${formatCOP(q.amount)}</span>
-                    </button>
-                `)
+                .map(q => {
+                    const isInc = q.category === 'extra';
+                    const chipStyle = isInc
+                        ? 'bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/70 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-200'
+                        : 'bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/70 border-indigo-200 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-200';
+                    return `
+                        <button type="button" data-quick-run="${q.id}" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold transition-colors active:scale-95 ${chipStyle}">
+                            <span>${getIcon(q.name, q.category)}</span>
+                            <span>${escapeHTML(q.name)}</span>
+                            <span class="font-mono text-[10px] opacity-80">${isInc ? '+' : ''}$${formatCOP(q.amount)}</span>
+                        </button>
+                    `;
+                })
                 .join('');
 
             bar.innerHTML = `
@@ -733,11 +739,18 @@
             `${MONTH_NAMES[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
 
         const summary = getMonthSummary(state, currentDate);
-        const { budget, transactions, spent, totalSpent, totalExtra, totalTax, balance } = summary;
+        const { budget, isVariableIncome, transactions, spent, totalSpent, totalExtra, totalTax, balance } = summary;
         const taxRate = state.taxRate ?? 4;
 
         document.getElementById('balance-main').innerText = `$ ${formatCOP(balance)}`;
-        document.getElementById('income-base').innerText = `$ ${formatCOP(budget.income)}`;
+        document.getElementById('income-base').innerText = isVariableIncome
+            ? `${summary.incomeCount} entrada(s)`
+            : `$ ${formatCOP(budget.income)}`;
+        const baseLabel = document.getElementById('income-base-label');
+        if (baseLabel) baseLabel.innerText = isVariableIncome ? 'Variable' : 'Base fija';
+        const extraLabel = document.getElementById('income-extra-label');
+        if (extraLabel) extraLabel.innerText = isVariableIncome ? 'Ingresos' : 'Extra';
+
         document.getElementById('income-extra').innerText = `+ $ ${formatCOP(totalExtra)}`;
         document.getElementById('total-spent').innerText = `- $ ${formatCOP(totalSpent)}`;
         document.getElementById('tax-total-display').innerText =
@@ -748,14 +761,15 @@
         const dailyMetaEl = document.getElementById('daily-allowance-meta');
         if (dailyAllowanceEl && dailyMetaEl) {
             dailyAllowanceEl.innerText = `$ ${formatCOP(summary.dailyAllowance)}`;
+            const todayIncomeText = summary.todayIncome > 0 ? ` · Hoy entró: +$${formatCOP(summary.todayIncome)}` : '';
             dailyMetaEl.innerText = summary.isCurrentMonth
-                ? `Hoy gastado: $ ${formatCOP(summary.todaySpent)} · Quedan ${summary.remainingDays} día(s)`
+                ? `Hoy gastado: $${formatCOP(summary.todaySpent)}${todayIncomeText} · ${summary.remainingDays}d rest.`
                 : `Promedio diario del mes (${summary.daysInMonth} días)`;
         }
 
         const copyBanner = document.getElementById('copy-budget-banner');
         if (copyBanner) {
-            const showBanner = budget.income === 0 && hasPreviousMonthBudget(state, currentDate);
+            const showBanner = !isVariableIncome && budget.income === 0 && hasPreviousMonthBudget(state, currentDate);
             copyBanner.classList.toggle('hidden', !showBanner);
         }
 

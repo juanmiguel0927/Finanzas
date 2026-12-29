@@ -45,6 +45,7 @@
     let editingTransId = null;
     let pendingReceiptDataUrl = '';
     let editReceiptDataUrl = '';
+    let configIncomeMode = 'variable';
 
     function render() {
         renderAll(state, currentDate, currentFilter, searchQuery);
@@ -280,6 +281,23 @@
         }
     }
 
+    function setConfigIncomeMode(mode) {
+        configIncomeMode = mode === 'fixed' ? 'fixed' : 'variable';
+        const isFixed = configIncomeMode === 'fixed';
+
+        document.getElementById('conf-fixed-income-wrap').classList.toggle('hidden', !isFixed);
+        document.getElementById('conf-variable-hint').classList.toggle('hidden', isFixed);
+
+        const btnVar = document.getElementById('btn-mode-variable');
+        const btnFix = document.getElementById('btn-mode-fixed');
+        btnVar.className = !isFixed
+            ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors'
+            : 'flex-1 py-2 rounded-lg text-xs font-bold bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 transition-colors';
+        btnFix.className = isFixed
+            ? 'flex-1 py-2 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors'
+            : 'flex-1 py-2 rounded-lg text-xs font-bold bg-gray-100 dark:bg-slate-800 text-gray-500 dark:text-slate-400 transition-colors';
+    }
+
     function openConfig() {
         document.getElementById('modal-config').classList.remove('hidden');
         const budget = getMonthlyBudget(state, currentDate);
@@ -289,6 +307,7 @@
         document.getElementById('conf-income').value = formatCOP(budget.income);
         document.getElementById('conf-tax-rate').value = state.taxRate ?? 4;
         document.getElementById('conf-auto-dist').checked = Boolean(budget.autoMode);
+        setConfigIncomeMode(budget.incomeMode || (budget.income > 0 ? 'fixed' : 'variable'));
 
         const copyBtn = document.getElementById('btn-copy-prev-budget');
         if (copyBtn) {
@@ -309,9 +328,10 @@
     }
 
     function saveConfig() {
+        const isFixed = configIncomeMode === 'fixed';
         const incRaw = document.getElementById('conf-income').value;
-        const inc = parseClean(incRaw);
-        if (inc <= 0 && incRaw !== '' && incRaw !== '0') {
+        const inc = isFixed ? parseClean(incRaw) : 0;
+        if (isFixed && inc <= 0 && incRaw !== '' && incRaw !== '0') {
             showToast('Ingresa un monto mensual válido.', { type: 'error' });
             return;
         }
@@ -321,6 +341,7 @@
 
         state.monthlyBudgets[key] = {
             income: inc,
+            incomeMode: configIncomeMode,
             mNeeds: parseClean(document.getElementById('conf-mNeeds').value),
             mWants: parseClean(document.getElementById('conf-mWants').value),
             mSavings: parseClean(document.getElementById('conf-mSavings').value),
@@ -856,6 +877,14 @@
         document.getElementById('btn-recurring').addEventListener('click', openRecurring);
         document.getElementById('btn-add-trans').addEventListener('click', addTransaction);
         document.getElementById('trans-amount').addEventListener('input', (e) => formatInput(e.target));
+        document.getElementById('trans-cat').addEventListener('change', (e) => {
+            const isIncome = e.target.value === 'extra';
+            document.getElementById('trans-tax-wrap').classList.toggle('hidden', isIncome);
+            if (isIncome) {
+                document.getElementById('trans-tax').checked = false;
+                document.getElementById('trans-subcat').value = 'Ingreso / Ventas';
+            }
+        });
         document.getElementById('trans-receipt-input').addEventListener('change', async (e) => {
             const file = e.target.files[0];
             if (!file) return;
@@ -941,6 +970,8 @@
 
         // Modal Configuración
         document.getElementById('btn-close-config').addEventListener('click', closeConfig);
+        document.getElementById('btn-mode-variable').addEventListener('click', () => setConfigIncomeMode('variable'));
+        document.getElementById('btn-mode-fixed').addEventListener('click', () => setConfigIncomeMode('fixed'));
         document.getElementById('conf-income').addEventListener('input', (e) => handleConfigIncome(e.target));
         document.getElementById('conf-tax-rate').addEventListener('input', (e) => {
             if (parseFloat(e.target.value) < 0) e.target.value = 0;
@@ -1084,8 +1115,8 @@
 
         // Intro obligatorio de 5 segundos (sin botón de omitir)
         runMandatoryIntro(() => {
-            const budget = getMonthlyBudget(state, currentDate);
-            if (budget.income === 0 && state.transactions.length === 0) {
+            const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
+            if (!hasSavedConfig && state.transactions.length === 0) {
                 openConfig();
             }
         });
