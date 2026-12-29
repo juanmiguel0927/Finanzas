@@ -228,6 +228,31 @@
                             </div>
                         </div>
 
+                        <!-- Balance Neto Real (Disponible + Me deben - Debo) -->
+                        <div id="net-worth-card" class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm space-y-2.5">
+                            <div class="flex justify-between items-center gap-2">
+                                <div>
+                                    <p class="text-[10px] uppercase font-bold tracking-wider text-gray-400">⚖️ Balance Neto Real</p>
+                                    <p class="text-[10px] text-gray-400">Si hoy pagaras y cobraras todo</p>
+                                </div>
+                                <span id="net-worth-main" class="font-mono text-lg font-extrabold text-emerald-600 dark:text-emerald-400">$ 0</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-gray-100 dark:border-slate-800 text-center">
+                                <div class="min-w-0">
+                                    <p class="text-[9px] uppercase font-bold text-gray-400">Disponible</p>
+                                    <p id="nw-cash" class="font-mono text-[11px] font-bold text-gray-700 dark:text-slate-200 truncate">$ 0</p>
+                                </div>
+                                <div class="min-w-0 border-x border-gray-100 dark:border-slate-800">
+                                    <p class="text-[9px] uppercase font-bold text-emerald-500">Me deben (+)</p>
+                                    <p id="nw-owed" class="font-mono text-[11px] font-bold text-emerald-600 dark:text-emerald-400 truncate">+ $ 0</p>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-[9px] uppercase font-bold text-rose-500">Debo (-)</p>
+                                    <p id="nw-owe" class="font-mono text-[11px] font-bold text-rose-500 truncate">- $ 0</p>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Accesos rápidos en Inicio (solo móvil) -->
                         <div class="grid grid-cols-2 gap-2.5 lg:hidden">
                             <button type="button" data-goto-tab="moves" class="py-3 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md active:scale-95 transition">
@@ -573,29 +598,32 @@
                     </div>
 
                     <div id="panel-help-guide" class="hidden space-y-2.5 text-xs text-gray-600 dark:text-slate-300">
-                        <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
-                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">💵 Presupuesto Diario ("Hoy puedes gastar")</p>
-                            <p>Divide tu disponible real entre los días que faltan del mes para que sepas exactamente cuánto puedes gastar hoy sin descuadrarte.</p>
+                        <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/50 space-y-1.5">
+                            <p class="font-bold text-indigo-800 dark:text-indigo-200">💳 ¿Cómo registrar deudas, pagos y cobros?</p>
+                            <p><strong>• Cuando debes dinero:</strong> entra a <strong>💳 Deudas → 💸 Lo que debo</strong> y agrégalo (monto, interés y fecha límite). No lo pongas como gasto todavía.</p>
+                            <p><strong>• Cuando pagas o abonas una deuda:</strong> entra a esa deuda y toca <strong>+ Abono</strong>. La app descuenta lo pagado de tu deuda, crea el gasto en el mes y lo resta de tu billetera automáticamente.</p>
+                            <p><strong>• Cuando te deben dinero:</strong> entra a <strong>💳 Deudas → 🤝 Lo que me deben</strong> y regístralo (o usa <strong>🤝 Dividir</strong> en <em>Nuevo Movimiento</em> si compartiste una cuenta).</p>
+                            <p><strong>• Cuando te pagan lo que te debían:</strong> toca <strong>+ Abono</strong> en <em>Lo que me deben</em>. Se descuenta del saldo pendiente y entra automáticamente como <strong>💰 Ingreso (+)</strong> a tu disponible y billetera.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
-                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">⚡ Gastos Rápidos (1 toque)</p>
-                            <p>Botones personalizables para gastos diarios repetitivos (café, pasaje, almuerzo). Un toque registra el gasto al instante con opción de Deshacer.</p>
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">⚖️ Disponible Real vs. Balance Neto Real</p>
+                            <p><strong>Disponible Real (Mes)</strong> es el dinero que te queda este mes (<em>Ingresos fijos o diarios/semanales − Gastos</em>). <strong>Balance Neto Real</strong> integra todo: <em>Disponible + Lo que me deben − Lo que debo</em>.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
-                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">✨ Distribución Automática según tu uso</p>
-                            <p>En lugar de imponerte porcentajes fijos, la app aprende de tus hábitos de gasto y ajusta los topes automáticamente. También puedes editarlos manualmente en Configuración.</p>
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">💵 Ingreso Diario / Semanal o Mensual Fijo</p>
+                            <p>En <strong>⚙️ Configuración</strong> eliges si tienes sueldo fijo mensual o ingreso variable (diario/semanal). En modo variable, solo registras cada entrada como <strong>💰 Ingreso (+)</strong> y tus topes se ajustan solos.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
-                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">📈 Informe Mensual y Gastos Hormiga</p>
-                            <p>Compara cada mes contra el anterior, muestra qué subcategorías subieron o bajaron, el gasto por día de la semana (Lun–Dom) y suma tus gastos hormiga (≤ $20.000).</p>
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">🎤 Voz, ⚡ Registro Rápido, Notas y Recibos</p>
+                            <p>Usa <strong>🎤 Voz</strong> para dictar gastos/ingresos, <strong>⚡ Registro Rápido</strong> para registrar en 1 toque, y adjunta notas, moneda (COP/USD/EUR) o foto de recibo.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
-                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">🏷️ Subcategorías, Método de Pago, Notas y Recibos</p>
-                            <p>Registra con detalle en qué gastaste, cómo pagaste (Efectivo, Nequi, Tarjeta, etc.), añade notas y adjunta la foto comprimida de tu factura.</p>
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">🎯 Metas, 💼 Cuentas/Tarjeta, 🗓️ Calendario y 🚨 Topes</p>
+                            <p>En <strong>🧰 Más</strong> (o la barra superior en PC) controlas tus bolsillos de ahorro, saldos por billetera, transferencias entre cuentas, cupo de tarjeta de crédito, calendario diario, topes por subcategoría y resumen de 12 meses.</p>
                         </div>
                         <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700/70">
-                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">☁️ Google Drive, Offline y Exportación (PDF / Excel)</p>
-                            <p>Funciona sin internet en todo momento. Si vinculas tu cuenta de Google Drive, tus datos se respaldan en tu propia nube y puedes descargar extractos en PDF o Excel (CSV).</p>
+                            <p class="font-bold text-gray-800 dark:text-white mb-0.5">☁️ Google Drive, Offline, 👁️ Privacidad y 🔒 PIN</p>
+                            <p>Funciona 100% sin internet y respalda automáticamente en tu Google Drive al reconectarse. Usa <strong>👁️</strong> para ocultar saldos en público y activa un <strong>🔒 PIN</strong> de 4 dígitos en Configuración.</p>
                         </div>
                     </div>
                 </div>

@@ -63,8 +63,13 @@
             doc.text(`Impuestos (${defaultRate}x1000): $ ${formatCOP(totalTax)}`, 14, y + 12);
             y += 6;
         }
+        const debtsAll = state.debts || [];
+        const owePending = debtsAll.filter(d => d.type === 'owe').reduce((a, d) => a + Math.max(0, d.total - d.paid), 0);
+        const owedPending = debtsAll.filter(d => d.type === 'owed').reduce((a, d) => a + Math.max(0, d.total - d.paid), 0);
+        const netWorth = balance + owedPending - owePending;
+
         doc.setFont(undefined, 'bold');
-        doc.text(`Disponible Final: $ ${formatCOP(balance)}`, 14, y + 13);
+        doc.text(`Disponible Final (Mes): $ ${formatCOP(balance)}   |   Balance Neto Real (con Deudas): ${netWorth < 0 ? '-' : ''}$ ${formatCOP(Math.abs(netWorth))}`, 14, y + 13);
         doc.setFont(undefined, 'normal');
         y += 22;
 

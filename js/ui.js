@@ -756,6 +756,24 @@
         document.getElementById('tax-total-display').innerText =
             totalTax > 0 ? `Impuestos (${taxRate}x1000): $ ${formatCOP(totalTax)}` : '';
 
+        // Balance Neto Real (Disponible + Me deben - Debo)
+        const debts = state.debts || [];
+        const totalOwe = debts.filter(d => d.type === 'owe').reduce((a, d) => a + Math.max(0, d.total - d.paid), 0);
+        const totalOwed = debts.filter(d => d.type === 'owed').reduce((a, d) => a + Math.max(0, d.total - d.paid), 0);
+        const netWorth = balance + totalOwed - totalOwe;
+
+        const nwMain = document.getElementById('net-worth-main');
+        const nwCash = document.getElementById('nw-cash');
+        const nwOwed = document.getElementById('nw-owed');
+        const nwOwe = document.getElementById('nw-owe');
+        if (nwMain && nwCash && nwOwed && nwOwe) {
+            nwMain.innerText = `${netWorth < 0 ? '-' : ''}$ ${formatCOP(Math.abs(netWorth))}`;
+            nwMain.className = `font-mono text-lg font-extrabold ${netWorth < 0 ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}`;
+            nwCash.innerText = `${balance < 0 ? '-' : ''}$ ${formatCOP(Math.abs(balance))}`;
+            nwOwed.innerText = `+ $ ${formatCOP(totalOwed)}`;
+            nwOwe.innerText = `- $ ${formatCOP(totalOwe)}`;
+        }
+
         // Presupuesto diario disponible ("Hoy puedes gastar")
         const dailyAllowanceEl = document.getElementById('daily-allowance-val');
         const dailyMetaEl = document.getElementById('daily-allowance-meta');
