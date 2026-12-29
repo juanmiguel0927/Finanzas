@@ -47,6 +47,8 @@
     let editReceiptDataUrl = '';
     let configIncomeMode = 'variable';
     let deferredInstallPrompt = null;
+    let introFinished = false;
+    let installModalDismissed = false;
 
     function render() {
         renderAll(state, currentDate, currentFilter, searchQuery);
@@ -114,46 +116,59 @@
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
 
+    function openInstallModal() {
+        if (isAppInstalled()) return;
+        const ios = isIOSDevice();
+        const hasNative = Boolean(deferredInstallPrompt);
+
+        document.getElementById('install-native-wrap').classList.toggle('hidden', !hasNative);
+        document.getElementById('install-steps-ios').classList.toggle('hidden', hasNative || !ios);
+        document.getElementById('install-steps-android').classList.toggle('hidden', hasNative || ios);
+        document.getElementById('install-guide-subtitle').innerText = hasNative
+            ? 'Instalación rápida en 1 toque'
+            : (ios ? 'En iPhone / iPad (Safari)' : 'En Android / Navegador');
+
+        document.getElementById('modal-install-guide').classList.remove('hidden');
+    }
+
     function setupInstallExperience() {
         const installBtn = document.getElementById('btn-install-app');
         if (!installBtn || isAppInstalled()) return;
 
-        // En iPhone/iPad (Safari) o Android sin evento nativo aún, mostramos el botón
-        if (isIOSDevice()) {
-            installBtn.classList.remove('hidden');
-        }
+        // Mostrar siempre el botón de respaldo en el header mientras no esté instalada
+        installBtn.classList.remove('hidden');
 
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
             installBtn.classList.remove('hidden');
+
+            // Si el intro ya terminó y el usuario no cerró el modal, actualizar o abrir el modal con el botón nativo
+            if (introFinished && !installModalDismissed) {
+                openInstallModal();
+            }
         });
 
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
             installBtn.classList.add('hidden');
+            document.getElementById('modal-install-guide').classList.add('hidden');
             showToast('¡Finanzas instalada en tu dispositivo!', { type: 'success' });
         });
 
-        installBtn.addEventListener('click', async () => {
-            if (deferredInstallPrompt) {
-                deferredInstallPrompt.prompt();
-                const choice = await deferredInstallPrompt.userChoice;
-                if (choice.outcome === 'accepted') {
-                    deferredInstallPrompt = null;
-                    installBtn.classList.add('hidden');
-                }
-                return;
-            }
+        installBtn.addEventListener('click', () => {
+            openInstallModal();
+        });
 
-            // Guía visual para iPhone Safari o navegadores sin prompt automático
-            const ios = isIOSDevice();
-            document.getElementById('install-steps-ios').classList.toggle('hidden', !ios);
-            document.getElementById('install-steps-android').classList.toggle('hidden', ios);
-            document.getElementById('install-guide-subtitle').innerText = ios
-                ? 'En iPhone / iPad (Safari)'
-                : 'En Android / Navegador';
-            document.getElementById('modal-install-guide').classList.remove('hidden');
+        document.getElementById('btn-trigger-native-install').addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                installBtn.classList.add('hidden');
+                document.getElementById('modal-install-guide').classList.add('hidden');
+            }
         });
     }
 
@@ -1115,7 +1130,10 @@
         });
 
         // Modal Guía de Instalación
-        const closeInstallGuide = () => document.getElementById('modal-install-guide').classList.add('hidden');
+        const closeInstallGuide = () => {
+            installModalDismissed = true;
+            document.getElementById('modal-install-guide').classList.add('hidden');
+        };
         document.getElementById('btn-close-install-guide').addEventListener('click', closeInstallGuide);
         document.getElementById('btn-ok-install-guide').addEventListener('click', closeInstallGuide);
 
@@ -1192,11 +1210,14 @@
         }
         render();
 
-        // Intro obligatorio de 5 segundos (sin botón de omitir) + PIN opcional
+        // Intro obligatorio de 5 segundos (sin botón de omitir) + PIN opcional + Modal automático de instalación
         runMandatoryIntro(() => {
             const afterUnlock = () => {
+                introFinished = true;
                 const hasSavedConfig = Boolean(state.monthlyBudgets && Object.keys(state.monthlyBudgets).length > 0);
-                if (!hasSavedConfig && state.transactions.length === 0) {
+                if (!isAppInstalled() && !installModalDismissed) {
+                    openInstallModal();
+                } else if (!hasSavedConfig && state.transactions.length === 0) {
                     openConfig();
                 }
             };

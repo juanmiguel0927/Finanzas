@@ -941,47 +941,58 @@
             </div>
         </div>
 
-        <!-- MODAL INSTALAR EN IPHONE / ANDROID -->
+        <!-- MODAL INSTALAR EN IPHONE / ANDROID (AUTOMÁTICO SI NO ESTÁ INSTALADA) -->
         <div id="modal-install-guide" class="hidden fixed inset-0 bg-black/80 z-[60] flex items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4">
+            <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-2xl p-5 border border-gray-200 dark:border-slate-800 space-y-4 shadow-2xl">
                 <div class="flex justify-between items-center">
-                    <div class="flex items-center gap-2.5">
-                        <img src="icons/icon-180.png" alt="Finanzas" class="w-10 h-10 rounded-xl shadow">
+                    <div class="flex items-center gap-3">
+                        <img src="icons/icon-180.png" alt="Finanzas" class="w-12 h-12 rounded-2xl shadow-md ring-1 ring-indigo-500/20">
                         <div>
-                            <h3 class="font-bold text-sm text-gray-800 dark:text-white">Instalar Finanzas</h3>
-                            <p id="install-guide-subtitle" class="text-[11px] text-gray-400">Agrégala a tu pantalla de inicio</p>
+                            <h3 class="font-bold text-base text-gray-800 dark:text-white">Instala Finanzas</h3>
+                            <p id="install-guide-subtitle" class="text-[11px] text-gray-400">Llévala como app en tu dispositivo</p>
                         </div>
                     </div>
                     <button type="button" id="btn-close-install-guide" class="text-gray-400 hover:text-gray-600 p-1">✕</button>
                 </div>
 
-                <div id="install-steps-ios" class="hidden space-y-2.5 text-xs text-gray-600 dark:text-slate-300">
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                <p class="text-xs text-gray-600 dark:text-slate-300 leading-relaxed">
+                    Instálala gratis para abrirla a <strong>pantalla completa</strong>, usarla <strong>100% sin internet</strong> y acceder más rápido desde tu pantalla de inicio.
+                </p>
+
+                <!-- Botón directo 1-toque (Android Chrome/Edge y PC) -->
+                <div id="install-native-wrap" class="hidden">
+                    <button type="button" id="btn-trigger-native-install" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-lg active:scale-95 transition">
+                        📲 Instalar aplicación ahora
+                    </button>
+                </div>
+
+                <div id="install-steps-ios" class="hidden space-y-2 text-xs text-gray-600 dark:text-slate-300">
+                    <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
                         <p class="font-bold text-gray-800 dark:text-white">1. Abre esta página en Safari</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">En iPhone/iPad la instalación se hace desde el navegador Safari.</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">En iPhone/iPad se instala desde Safari.</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                    <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
                         <p class="font-bold text-gray-800 dark:text-white">2. Toca el botón Compartir (⬆️)</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">Es el ícono de un cuadrado con una flecha hacia arriba en la barra inferior.</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Cuadrado con flecha hacia arriba en la barra inferior.</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                    <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
                         <p class="font-bold text-gray-800 dark:text-white">3. Toca "Agregar a inicio" (➕)</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">Luego pulsa <strong>Agregar</strong> arriba a la derecha. ¡Quedará como una app nativa!</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">Luego pulsa <strong>Agregar</strong> arriba a la derecha.</p>
                     </div>
                 </div>
 
-                <div id="install-steps-android" class="hidden space-y-2.5 text-xs text-gray-600 dark:text-slate-300">
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                <div id="install-steps-android" class="hidden space-y-2 text-xs text-gray-600 dark:text-slate-300">
+                    <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
                         <p class="font-bold text-gray-800 dark:text-white">1. Toca el menú del navegador (⋮)</p>
                         <p class="text-[11px] text-gray-400 mt-0.5">Arriba a la derecha en Chrome, Edge o Samsung Internet.</p>
                     </div>
-                    <div class="p-3 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
+                    <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700">
                         <p class="font-bold text-gray-800 dark:text-white">2. Elige "Instalar aplicación"</p>
-                        <p class="text-[11px] text-gray-400 mt-0.5">O <strong>"Agregar a la pantalla principal"</strong> y confirma. ¡Funcionará incluso sin internet!</p>
+                        <p class="text-[11px] text-gray-400 mt-0.5">O <strong>"Agregar a la pantalla principal"</strong> y confirma.</p>
                     </div>
                 </div>
 
-                <button type="button" id="btn-ok-install-guide" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Entendido</button>
+                <button type="button" id="btn-ok-install-guide" class="w-full py-2.5 rounded-xl bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-600 dark:text-slate-300 text-xs font-bold transition-colors">Ahora no</button>
             </div>
         </div>
 
