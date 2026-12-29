@@ -109,10 +109,9 @@
     }
 
     async function handleDriveConnect() {
-        const clientIdInput = document.getElementById('drive-client-id').value.trim();
         try {
             showToast('Abriendo selector de cuenta de Google...', { type: 'info', duration: 2200 });
-            const cfg = await drive.connect(clientIdInput);
+            const cfg = await drive.connect();
             refreshDriveUI();
             showToast(`Conectado a ${cfg.email}.`, { type: 'success' });
 
@@ -1022,9 +1021,6 @@
         document.getElementById('drive-auto-sync').addEventListener('change', (e) => {
             drive.saveConfig({ autoSync: e.target.checked });
             refreshDriveUI();
-        });
-        document.getElementById('drive-client-id').addEventListener('change', (e) => {
-            drive.saveConfig({ clientId: e.target.value.trim() });
         });
 
         // Cerrar modales al hacer clic en el fondo oscuro

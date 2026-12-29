@@ -74,10 +74,9 @@
     }
 
     async function requestAccessToken(promptMode = 'consent') {
-        const cfg = getSavedConfig();
-        const clientId = (cfg.clientId || '').trim();
+        const clientId = (GOOGLE_DRIVE.CLIENT_ID || '').trim();
         if (!clientId) {
-            throw new Error('Configura primero un Client ID de Google OAuth para conectar Drive.');
+            throw new Error('La sincronización con Google Drive no está configurada.');
         }
 
         await loadGisScript();
@@ -214,11 +213,7 @@
         return parsed;
     }
 
-    async function connect(clientIdInput) {
-        if (typeof clientIdInput === 'string' && clientIdInput.trim()) {
-            saveConfig({ clientId: clientIdInput.trim() });
-        }
-
+    async function connect() {
         await requestAccessToken('select_account');
         const email = await fetchUserEmail();
         const fileId = await findBackupFileId();

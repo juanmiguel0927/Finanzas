@@ -129,7 +129,6 @@
         const btnConnect = document.getElementById('btn-drive-connect');
         const actionsBox = document.getElementById('drive-connected-actions');
         const autoSyncToggle = document.getElementById('drive-auto-sync');
-        const clientIdInput = document.getElementById('drive-client-id');
 
         const linked = Boolean(driveConfig.email || isSessionActive);
 
@@ -177,10 +176,6 @@
 
         if (autoSyncToggle) {
             autoSyncToggle.checked = driveConfig.autoSync !== false;
-        }
-
-        if (clientIdInput && document.activeElement !== clientIdInput) {
-            clientIdInput.value = driveConfig.clientId || '';
         }
     }
 
